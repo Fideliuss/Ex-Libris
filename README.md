@@ -1,6 +1,5 @@
 # Ex Libris
 
-![build-check](https://github.com/Fideliuss/Ex-Libris/actions/workflows/build-check.yml/badge.svg)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/0d8eb287-d487-49f4-82df-5e91aca5f277/deploy-status)](https://app.netlify.com/projects/exlibris-library/deploys)
 
 Ex Libris est une application web installable (PWA) pour suivre une bibliothèque personnelle : livres, BD, comics et mangas. Elle a remplacé un tableur que deux personnes se passaient. Chaque compte garde ses propres livres ; les membres d'un même foyer peuvent consulter la bibliothèque des autres, en lecture seule.
