@@ -57,7 +57,7 @@ Une promotion `develop` vers `main` déclenche un déploiement. On la prépare d
 10. Ouvrir la pull request `develop` vers `main`, intitulée `chore(main): promote develop to production (vX.Y.Z)`.
 11. Attendre la CI, y compris `promotion-checklist`, qui vérifie que `CHANGELOG.md` et `package.json` sont dans le diff.
 12. Fusionner avec un commit de fusion, jamais en squash, pour garder l'historique des pull requests.
-13. Poser un tag léger `ExLibris-vX.Y.Z` sur le commit de fusion (GitHub le signe : badge « Verified »), puis créer la release avec `gh release create`.
+13. Poser un tag léger `vX.Y.Z` sur le commit de fusion (GitHub le signe : badge « Verified »), puis créer la release avec `gh release create`.
 14. Contrôler le site déployé : pas d'erreur console, nouveauté visible.
 
 Les versions publiées sont listées dans les [releases GitHub](https://github.com/Fideliuss/Ex-Libris/releases).
