@@ -52,7 +52,7 @@ L'offre Supabase est gratuite : pas de sauvegarde automatique.
 - Export avec `supabase db dump --linked`, chaque semaine et avant chaque migration de données.
 - Rangé dans `.backup/` (hors Git), les 8 derniers sont conservés.
 - Chaque export de la production attend un go.
-- Restauration à essayer sur une base locale.
+- Les fichiers de couvertures du Storage ne sont pas dans l'export.
 
 ## Livrer vers `main`
 
