@@ -45,6 +45,15 @@ Pour appliquer un changement au projet Supabase réel :
 
 On n'utilise pas `supabase db push` : l'historique de migrations du projet distant est vide, la commande rejouerait toute la baseline sur la production.
 
+## Sauvegarde
+
+L'offre Supabase est gratuite : pas de sauvegarde automatique.
+
+- Export avec `supabase db dump --linked`, chaque semaine et avant chaque migration de données.
+- Rangé dans `.backup/` (hors Git), les 8 derniers sont conservés.
+- Chaque export de la production attend un go.
+- Restauration à essayer sur une base locale.
+
 ## Livrer vers `main`
 
 Une promotion `develop` vers `main` déclenche un déploiement. On la prépare dans cet ordre :
