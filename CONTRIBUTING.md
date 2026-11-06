@@ -2,6 +2,10 @@
 
 Ce document décrit comment le projet se développe et se livre. Pour installer et lancer l'application, voir le [README](README.md).
 
+## Pile et manifeste
+
+Ex Libris suit le [manifeste de workflow](https://github.com/Fideliuss/Workflow) (version 0.1.0). Pile de modules : `front-vite-react`, `donnees-supabase`, `hebergement-netlify`.
+
 ## Branches
 
 - `develop` est la branche de travail. Chaque changement part d'une branche dédiée créée depuis `develop` (`feature/...`, `fix/...`, `refactor/...`, `chore/...`) et revient dans `develop` par pull request.
