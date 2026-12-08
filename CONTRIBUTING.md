@@ -2,6 +2,10 @@
 
 Ce document décrit comment le projet se développe et se livre. Pour installer et lancer l'application, voir le [README](README.md).
 
+## Pile et manifeste
+
+Ex Libris suit le [manifeste de workflow](https://github.com/Fideliuss/Workflow) (version 0.1.0). Pile de modules : `front-vite-react`, `donnees-supabase`, `hebergement-netlify`.
+
 ## Branches
 
 - `develop` est la branche de travail. Chaque changement part d'une branche dédiée créée depuis `develop` (`feature/...`, `fix/...`, `refactor/...`, `chore/...`) et revient dans `develop` par pull request.
@@ -41,6 +45,15 @@ Pour appliquer un changement au projet Supabase réel :
 
 On n'utilise pas `supabase db push` : l'historique de migrations du projet distant est vide, la commande rejouerait toute la baseline sur la production.
 
+## Sauvegarde
+
+L'offre Supabase est gratuite : pas de sauvegarde automatique.
+
+- Export avec `supabase db dump --linked`, chaque semaine et avant chaque migration de données.
+- Rangé dans `.backup/` (hors Git), les 8 derniers sont conservés.
+- Chaque export de la production attend un go.
+- Les fichiers de couvertures du Storage ne sont pas dans l'export.
+
 ## Livrer vers `main`
 
 Une promotion `develop` vers `main` déclenche un déploiement. On la prépare dans cet ordre :
@@ -57,7 +70,7 @@ Une promotion `develop` vers `main` déclenche un déploiement. On la prépare d
 10. Ouvrir la pull request `develop` vers `main`, intitulée `chore(main): promote develop to production (vX.Y.Z)`.
 11. Attendre la CI, y compris `promotion-checklist`, qui vérifie que `CHANGELOG.md` et `package.json` sont dans le diff.
 12. Fusionner avec un commit de fusion, jamais en squash, pour garder l'historique des pull requests.
-13. Poser un tag léger `ExLibris-vX.Y.Z` sur le commit de fusion (GitHub le signe : badge « Verified »), puis créer la release avec `gh release create`.
+13. Poser un tag léger `vX.Y.Z` sur le commit de fusion (GitHub le signe : badge « Verified »), puis créer la release avec `gh release create`.
 14. Contrôler le site déployé : pas d'erreur console, nouveauté visible.
 
 Les versions publiées sont listées dans les [releases GitHub](https://github.com/Fideliuss/Ex-Libris/releases).

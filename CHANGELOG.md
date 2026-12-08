@@ -9,6 +9,18 @@ l'app. Pour le pop-up "Quoi de neuf" vu par l'utilisateur, voir
 `src/lib/whatsNew.js`, à tenir à jour en parallèle (voir CONTRIBUTING.md,
 section « Livrer vers main »).
 
+## 1.14.1 (2026-12-08)
+
+### Bug Fixes
+
+* "Retour à la collection" restores the filters, the sort and the section (Collection, Wishlist, À compléter) held in the URL: the session navigation counter never went above zero, so the back link always fell back to `/`; the fallback now replaces the current entry instead of stacking a new one, so a later "Retour" cannot step back onto a page from before an app suspend ([#175](https://github.com/Fideliuss/Ex-Libris/pull/175))
+* authors and tags typed on a smartphone keyboard are validated: a comma or a line break in the typed text validates the name, leaving the field validates the draft, and the Enter key is shown as "done" ([#176](https://github.com/Fideliuss/Ex-Libris/pull/176))
+
+### Internal
+
+* `supabase/config.toml` fixed for Supabase CLI v3, backup section updated in `CONTRIBUTING.md`; no database change ([#174](https://github.com/Fideliuss/Ex-Libris/pull/174))
+* documentation: `CONTEXT.md` with the current project state, module stack and backup policy in `CONTRIBUTING.md`, tag references renamed to `vX.Y.Z` and Netlify badge in the README ([#170](https://github.com/Fideliuss/Ex-Libris/pull/170), [#171](https://github.com/Fideliuss/Ex-Libris/pull/171), [#172](https://github.com/Fideliuss/Ex-Libris/pull/172), [#173](https://github.com/Fideliuss/Ex-Libris/pull/173))
+
 ## 1.14.0 (2026-10-18)
 
 ### Features
@@ -158,7 +170,7 @@ juste la date de promotion `develop` -> `main`.
 
 * alphabetical title/author grouping is now accent-insensitive, so an accented entry no longer splits a letter group in two ([#104](https://github.com/Fideliuss/Ex-Libris/pull/104))
 
-## [1.4.0](https://github.com/Fideliuss/Ex-Libris/compare/ExLibris-v1.3.0...ExLibris-v1.4.0) (2026-08-28)
+## [1.4.0](https://github.com/Fideliuss/Ex-Libris/compare/v1.3.0...v1.4.0) (2026-08-28)
 
 
 ### Features
@@ -180,7 +192,7 @@ juste la date de promotion `develop` -> `main`.
 
 * lazy-load routes to clear the 500 KB bundle warning ([#72](https://github.com/Fideliuss/Ex-Libris/issues/72)) ([f1e2bfe](https://github.com/Fideliuss/Ex-Libris/commit/f1e2bfe))
 
-## [1.3.0](https://github.com/Fideliuss/Ex-Libris/compare/ExLibris-v1.2.0...ExLibris-v1.3.0) (2026-08-24)
+## [1.3.0](https://github.com/Fideliuss/Ex-Libris/compare/v1.2.0...v1.3.0) (2026-08-24)
 
 
 ### Features
@@ -193,7 +205,7 @@ juste la date de promotion `develop` -> `main`.
 
 * keep the account badge anchored top-right on mobile ([#57](https://github.com/Fideliuss/Ex-Libris/issues/57)) ([105d82d](https://github.com/Fideliuss/Ex-Libris/commit/105d82d629aa24e82f6683b3a5f21e67f0cc32ef))
 
-## [1.2.0](https://github.com/Fideliuss/Ex-Libris/compare/ExLibris-v1.1.1...ExLibris-v1.2.0) (2026-08-22)
+## [1.2.0](https://github.com/Fideliuss/Ex-Libris/compare/v1.1.1...v1.2.0) (2026-08-22)
 
 
 ### Features
@@ -231,14 +243,14 @@ juste la date de promotion `develop` -> `main`.
 * use pill multi-select for bulk tag removal ([#30](https://github.com/Fideliuss/Ex-Libris/issues/30)) ([e4117be](https://github.com/Fideliuss/Ex-Libris/commit/e4117be0dd38e18a7098d75d19a9c0402031a6b4))
 * wishlist ribbon showed a chopped-off end on narrower cards ([#32](https://github.com/Fideliuss/Ex-Libris/issues/32)) ([e56c199](https://github.com/Fideliuss/Ex-Libris/commit/e56c19948d4f923d03ee9b29816b7494c4dc2024))
 
-## [1.1.1](https://github.com/Fideliuss/Ex-Libris/compare/ExLibris-v1.1.0...ExLibris-v1.1.1) (2026-08-20)
+## [1.1.1](https://github.com/Fideliuss/Ex-Libris/compare/v1.1.0...v1.1.1) (2026-08-20)
 
 
 ### Bug Fixes
 
 * look up the actual release-please PR head SHA instead of the workflow_run's own commit ([#16](https://github.com/Fideliuss/Ex-Libris/issues/16)) ([1c0d494](https://github.com/Fideliuss/Ex-Libris/commit/1c0d4948cc489ebe239d98046f285000977c3707))
 
-## [1.1.0](https://github.com/Fideliuss/Ex-Libris/compare/ExLibris-v1.0.0...ExLibris-v1.1.0) (2026-08-20)
+## [1.1.0](https://github.com/Fideliuss/Ex-Libris/compare/v1.0.0...v1.1.0) (2026-08-20)
 
 
 ### Features
