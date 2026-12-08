@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react'
 
+// Un appui sur une puce ou une suggestion ne doit pas faire perdre le focus au
+// champ : sinon la validation à la sortie ajouterait le texte partiel en tag.
+function keepFocus(e) {
+  e.preventDefault()
+}
+
 export default function TagInput({
   value,
   onChange,
@@ -8,6 +14,7 @@ export default function TagInput({
 }) {
   const [draft, setDraft] = useState('')
   const inputRef = useRef(null)
+  const containerRef = useRef(null)
 
   const availableSuggestions = suggestions.filter(
     (tag) =>
@@ -16,11 +23,15 @@ export default function TagInput({
       tag.toLowerCase().includes(draft.toLowerCase()),
   )
 
-  function addTag(tag) {
-    const clean = tag.trim()
-    if (!clean || value.includes(clean)) return
-    onChange([...value, clean])
+  // Accepte un ou plusieurs noms séparés par une virgule ou un saut de ligne
+  // (clavier de smartphone, collage). Les doublons sont ignorés.
+  function addTag(raw) {
+    const names = raw
+      .split(/[,\n]/)
+      .map((name) => name.trim())
+      .filter((name, i, all) => name && !value.includes(name) && all.indexOf(name) === i)
     setDraft('')
+    if (names.length > 0) onChange([...value, ...names])
   }
 
   function removeTag(tag) {
@@ -45,12 +56,30 @@ export default function TagInput({
     }
   }
 
+  // Sur beaucoup de claviers de smartphone, la touche Entrée ou la virgule
+  // n'envoie pas de `key` exploitable (« Unidentified » pendant la saisie
+  // assistée) : on les repère donc aussi dans le texte saisi.
+  function handleChange(e) {
+    const next = e.target.value
+    if (/[,\n]/.test(next)) addTag(next)
+    else setDraft(next)
+  }
+
+  // Quitter le champ (touche « Suivant », toucher ailleurs) valide ce qui est
+  // tapé, au lieu de le perdre. Pas de validation si le focus passe à une
+  // puce ou à une suggestion de ce composant : ces boutons s'en chargent.
+  function handleBlur(e) {
+    if (containerRef.current?.contains(e.relatedTarget)) return
+    addTag(draft)
+  }
+
   return (
-    <div>
+    <div ref={containerRef}>
       <div className="flex flex-wrap items-center gap-2 w-full rounded-sm border border-ink/20 bg-surface px-3 py-2 focus-within:ring-2 focus-within:ring-library">
         {value.map((tag) => (
           <span
             key={tag}
+            onMouseDown={keepFocus}
             className="inline-flex items-center gap-1 border border-library/40 text-ink text-sm px-2 py-1 rounded-full"
           >
             <button
@@ -76,14 +105,16 @@ export default function TagInput({
           ref={inputRef}
           type="text"
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={handleChange}
           onKeyDown={handleKeyDown}
+          onBlur={handleBlur}
+          enterKeyHint="done"
           placeholder={value.length === 0 ? placeholder : ''}
           className="flex-1 min-w-[8ch] text-sm outline-none bg-transparent py-0.5"
         />
       </div>
       {availableSuggestions.length > 0 && (
-        <div className="flex flex-wrap gap-1 mt-1.5">
+        <div className="flex flex-wrap gap-1 mt-1.5" onMouseDown={keepFocus}>
           {availableSuggestions.slice(0, 6).map((tag) => (
             <button
               key={tag}
