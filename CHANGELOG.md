@@ -9,6 +9,18 @@ l'app. Pour le pop-up "Quoi de neuf" vu par l'utilisateur, voir
 `src/lib/whatsNew.js`, à tenir à jour en parallèle (voir CONTRIBUTING.md,
 section « Livrer vers main »).
 
+## 1.14.1 (2026-12-08)
+
+### Bug Fixes
+
+* "Retour à la collection" restores the filters, the sort and the section (Collection, Wishlist, À compléter) held in the URL: the session navigation counter never went above zero, so the back link always fell back to `/`; the fallback now replaces the current entry instead of stacking a new one, so a later "Retour" cannot step back onto a page from before an app suspend ([#175](https://github.com/Fideliuss/Ex-Libris/pull/175))
+* authors and tags typed on a smartphone keyboard are validated: a comma or a line break in the typed text validates the name, leaving the field validates the draft, and the Enter key is shown as "done" ([#176](https://github.com/Fideliuss/Ex-Libris/pull/176))
+
+### Internal
+
+* `supabase/config.toml` fixed for Supabase CLI v3, backup section updated in `CONTRIBUTING.md`; no database change ([#174](https://github.com/Fideliuss/Ex-Libris/pull/174))
+* documentation: `CONTEXT.md` with the current project state, module stack and backup policy in `CONTRIBUTING.md`, tag references renamed to `vX.Y.Z` and Netlify badge in the README ([#170](https://github.com/Fideliuss/Ex-Libris/pull/170), [#171](https://github.com/Fideliuss/Ex-Libris/pull/171), [#172](https://github.com/Fideliuss/Ex-Libris/pull/172), [#173](https://github.com/Fideliuss/Ex-Libris/pull/173))
+
 ## 1.14.0 (2026-10-18)
 
 ### Features
