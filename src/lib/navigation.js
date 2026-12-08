@@ -21,20 +21,17 @@ let sessionNavCount = 0
 // après le montage initial. Le premier montage ne compte jamais — sinon un
 // lien partagé ouvert directement sur une fiche livre laisserait croire à
 // une session avec de l'historique alors qu'il n'y en a pas.
+//
+// Le montage initial se reconnaît à la clé de sa location, retenue au premier
+// rendu. Un drapeau « premier rendu » remis à zéro par le nettoyage de l'effet
+// ne convient pas : ce nettoyage s'exécute aussi à chaque changement de
+// location, il rearmait donc le drapeau avant chaque passage et le compteur
+// ne montait jamais (« Retour » retombait toujours sur la page de secours).
 export function useTrackSessionNavigation() {
   const location = useLocation()
-  const isFirstRender = useRef(true)
+  const initialKey = useRef(location.key)
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      // Annule ce flag au "démontage" : en dev, StrictMode monte l'effet,
-      // le nettoie, puis le remonte immédiatement pour simuler un
-      // remount — sans ce reset, cette seconde passe verrait le flag déjà à
-      // false et compterait à tort le montage initial comme une navigation.
-      return () => {
-        isFirstRender.current = true
-      }
-    }
+    if (location.key === initialKey.current) return
     sessionNavCount += 1
   }, [location])
 }
@@ -43,14 +40,16 @@ export function useTrackSessionNavigation() {
 // recherche, tri...) au lieu de toujours renvoyer vers une URL fixe qui
 // perdrait cet état. Si on arrive directement sur la page (pas d'historique
 // dans cette session, ex: lien partagé, ou pause/reprise de l'app), on
-// retombe sur `fallback`.
+// retombe sur `fallback`, en remplaçant l'entrée courante (`replace`) : après
+// une reprise, l'historique d'avant la pause n'est pas fiable, et l'empiler
+// laisserait un « Retour » ultérieur reculer sur une page périmée.
 export function useGoBack(fallback = '/') {
   const navigate = useNavigate()
   return () => {
     if (sessionNavCount > 0) {
       navigate(-1)
     } else {
-      navigate(fallback)
+      navigate(fallback, { replace: true })
     }
   }
 }
