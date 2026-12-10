@@ -1,10 +1,54 @@
 # Contribuer à Ex Libris
 
-Ce document décrit comment le projet se développe et se livre. Pour installer et lancer l'application, voir le [README](README.md).
+Ce document décrit comment le projet se développe, se teste et se livre. Pour un premier lancement, voir le [README](README.md).
 
 ## Pile et manifeste
 
 Ex Libris suit le [manifeste de workflow](https://github.com/Fideliuss/Workflow) (version 0.1.0). Pile de modules : `front-vite-react`, `donnees-supabase`, `hebergement-netlify`.
+
+## Commandes
+
+Prérequis : Node 22, et un projet Supabase dont le schéma est en place (voir « Base de données »). Le fichier `.env` (URL du projet et clé publique `anon`) ne doit jamais être commité.
+
+| Commande | Effet |
+|---|---|
+| `npm run dev` | Serveur de développement (sans service worker) |
+| `npm run build` | Build de production dans `dist/` |
+| `npm run preview` | Sert `dist/` sur le port 4173, service worker compris |
+| `npm run lint` | Vérification avec oxlint |
+| `npm test` | Tests unitaires, une passe |
+| `npm run test:watch` | Tests unitaires en continu |
+
+## Organisation du code
+
+```
+src/
+  pages/        écrans, une route chacun (chargés à la demande)
+  components/   composants d'interface ; stats/ pour les blocs de la page Statistiques
+  context/      fournisseurs (session, profil, livres du foyer, tutoriel, nouveautés)
+  hooks/        hooks partagés et contextes associés
+  lib/          logique sans React : accès Supabase, imports, succès, filtres, dates
+supabase/
+  migrations/   schéma, une migration par changement
+  tests/        tests pgTAP des politiques d'accès
+```
+
+Les livres visibles (les miens et ceux du foyer) sont chargés une fois à la connexion et partagés entre les pages par `LibraryDataProvider`. Les écritures mettent ce cache à jour directement ; il se recharge aussi en arrière-plan s'il a plus d'une minute.
+
+## Tests
+
+Les tests unitaires (`npm test`) couvrent la logique de `src/lib/` : imports Libib et My Library, plan d'import, filtres et facettes, calcul des succès, points de lecture, export CSV, règles du cache. Ils ne touchent ni au réseau ni au DOM. Le rendu et les interactions des composants se vérifient à la main avant chaque livraison, et le scan à la caméra demande en plus HTTPS et un vrai téléphone.
+
+Les politiques d'accès de la base sont testées avec [pgTAP](https://pgtap.org/) via la CLI Supabase, qui demande Docker :
+
+```bash
+supabase start -x analytics -x edge-runtime -x functions -x imgproxy \
+  -x inbucket -x meta -x storage -x studio -x vector
+supabase test db supabase/tests/database
+supabase stop
+```
+
+Le workflow `rls-tests` lance cette suite sur les pull requests qui modifient `supabase/`.
 
 ## Branches
 
@@ -53,6 +97,12 @@ L'offre Supabase est gratuite : pas de sauvegarde automatique.
 - Rangé dans `.backup/` (hors Git), les 8 derniers sont conservés.
 - Chaque export de la production attend un go.
 - Les fichiers de couvertures du Storage ne sont pas dans l'export.
+
+## Déploiement
+
+Netlify construit le site à chaque fusion sur `main` (`netlify.toml`) et redirige toutes les routes vers `index.html`. Les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` sont à définir dans les réglages du site.
+
+La version et le commit de la build en ligne s'affichent en bas de la page Compte. Quand une nouvelle build est téléchargée, l'application propose de recharger (`UpdatePrompt`) ; elle lit pour cela le fichier `version.json` émis à chaque build.
 
 ## Livrer vers `main`
 
