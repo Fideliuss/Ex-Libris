@@ -1,6 +1,6 @@
 import { supabase } from './supabaseClient'
 
-// État de révélation des succès (voir baseline.sql, table
+// État de révélation des succès (voir la migration achievement_claims, table
 // achievement_claims) : rank est le palier confirmé pour un succès à
 // paliers, ou une valeur sans signification particulière pour un succès
 // unique (seule l'existence de la ligne compte, voir AchievementsGallery).

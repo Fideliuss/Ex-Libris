@@ -3,7 +3,7 @@
 -- household_links) : invitation, acceptation, partage en lecture seule
 -- des books/reading_goals, isolation vis-à-vis des tiers, et la faille
 -- qu'aurait ouverte household_id sans le revoke de colonne (voir
--- baseline.sql).
+-- la migration privileges_and_account_deletion).
 begin;
 select plan(19);
 
