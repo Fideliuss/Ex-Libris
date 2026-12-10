@@ -14,8 +14,8 @@ Ex Libris est une application web installable (PWA) de bibliothèque personnelle
 
 ## État
 
-- Version en production : 1.14.0 (2026-10-18).
-- `develop` n'a que de la documentation en avance sur `main`.
+- Version en production : 1.14.1 (2026-12-08).
+- `develop` a une avance sur `main` : le découpage de la baseline en neuf migrations (#179) et la refonte de la documentation. La base de production n'a pas encore été alignée sur ce découpage (voir « Suite prévue »).
 - Reste à faire par l'utilisateur, connecté : vérifier dans la console l'absence de lignes de la politique de contenu en mode rapport seul, et dans l'onglet Réseau une seule requête `books`. Quand la console est propre, l'en-tête passe en mode appliqué.
 
 ## Décisions prises
@@ -36,5 +36,5 @@ Ex Libris est une application web installable (PWA) de bibliothèque personnelle
 
 - Refonte de la page Compte : quatre options présentées (A carte de lecteur, B tuiles de tableau de bord, C liste de réglages, D onglets rangés). L'utilisateur décidera dans une autre conversation. Aucun code écrit.
 - Pistes ouvertes après l'audit des tests : une nouvelle tentative quand le chargement des livres échoue, et la couverture des zones à 0 % (composants, hooks, `LibraryDataProvider`, `isbnLookup`), qui demande un environnement de test avec DOM. L'utilisateur décidera.
-- Mise en conformité au manifeste de workflow : chantier de migrations (historique de production vide, migrations horodatées), sauvegardes de la base.
+- Mise en conformité au manifeste de workflow : les migrations sont horodatées et découpées (fait). Reste l'historique de migrations de la production, encore vide : inscrire les neuf migrations avec `supabase migration repair --status applied --remote`, après lecture de `supabase migration list --remote`, chaque commande avec un go.
 - Rien d'autre n'est prévu. Une nouvelle idée s'ajoute ici avec sa priorité. On ne pioche pas dans une ancienne liste : on demande quoi faire.

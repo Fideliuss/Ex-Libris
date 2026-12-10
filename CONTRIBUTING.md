@@ -1,10 +1,54 @@
 # Contribuer à Ex Libris
 
-Ce document décrit comment le projet se développe et se livre. Pour installer et lancer l'application, voir le [README](README.md).
+Ce document décrit comment le projet se développe, se teste et se livre. Pour un premier lancement, voir le [README](README.md).
 
 ## Pile et manifeste
 
 Ex Libris suit le [manifeste de workflow](https://github.com/Fideliuss/Workflow) (version 0.1.0). Pile de modules : `front-vite-react`, `donnees-supabase`, `hebergement-netlify`.
+
+## Commandes
+
+Prérequis : Node 22, et un projet Supabase dont le schéma est en place (voir « Base de données »). Le fichier `.env` (URL du projet et clé publique `anon`) ne doit jamais être commité.
+
+| Commande | Effet |
+|---|---|
+| `npm run dev` | Serveur de développement (sans service worker) |
+| `npm run build` | Build de production dans `dist/` |
+| `npm run preview` | Sert `dist/` sur le port 4173, service worker compris |
+| `npm run lint` | Vérification avec oxlint |
+| `npm test` | Tests unitaires, une passe |
+| `npm run test:watch` | Tests unitaires en continu |
+
+## Organisation du code
+
+```
+src/
+  pages/        écrans, une route chacun (chargés à la demande)
+  components/   composants d'interface ; stats/ pour les blocs de la page Statistiques
+  context/      fournisseurs (session, profil, livres du foyer, tutoriel, nouveautés)
+  hooks/        hooks partagés et contextes associés
+  lib/          logique sans React : accès Supabase, imports, succès, filtres, dates
+supabase/
+  migrations/   schéma, une migration par changement
+  tests/        tests pgTAP des politiques d'accès
+```
+
+Les livres visibles (les miens et ceux du foyer) sont chargés une fois à la connexion et partagés entre les pages par `LibraryDataProvider`. Les écritures mettent ce cache à jour directement ; il se recharge aussi en arrière-plan s'il a plus d'une minute.
+
+## Tests
+
+Les tests unitaires (`npm test`) couvrent la logique de `src/lib/` : imports Libib et My Library, plan d'import, filtres et facettes, calcul des succès, points de lecture, export CSV, règles du cache. Ils ne touchent ni au réseau ni au DOM. Le rendu et les interactions des composants se vérifient à la main avant chaque livraison, et le scan à la caméra demande en plus HTTPS et un vrai téléphone.
+
+Les politiques d'accès de la base sont testées avec [pgTAP](https://pgtap.org/) via la CLI Supabase, qui demande Docker :
+
+```bash
+supabase start -x analytics -x edge-runtime -x functions -x imgproxy \
+  -x inbucket -x meta -x storage -x studio -x vector
+supabase test db supabase/tests/database
+supabase stop
+```
+
+Le workflow `rls-tests` lance cette suite sur les pull requests qui modifient `supabase/`.
 
 ## Branches
 
@@ -34,25 +78,95 @@ Netlify (offre gratuite) a un quota de crédits : chaque déploiement en consomm
 
 ## Base de données
 
-Le schéma est un fichier unique, `supabase/migrations/20260101000000_baseline.sql`, qu'on modifie directement. On n'ajoute pas de fichier de migration à côté : une base neuve et la production divergeraient en silence.
+Le schéma s'écrit par migrations incrémentales, rangées dans `supabase/migrations/` et nommées `<horodatage>_<nom>.sql`. Le préfixe numérique est imposé par la CLI Supabase : on ne l'écrit pas à la main, `supabase migration new <nom>` le génère. Les neuf premières migrations (`20261210100001` à `20261210100009`) forment le schéma initial, découpé par domaine.
 
-Pour appliquer un changement au projet Supabase réel :
+Règle de fer : une migration appliquée ne se modifie jamais. Un changement, même une correction, s'écrit dans une nouvelle migration.
 
-1. Écrire le changement dans `baseline.sql` et faire passer `rls-tests`.
-2. Isoler l'instruction SQL exacte du changement (un `alter`, un `create policy`...), la relire et la valider avant de l'appliquer.
-3. L'exécuter dans le SQL Editor du tableau de bord, ou avec `supabase db query --linked`.
-4. Vérifier le résultat en lecture (`pg_policies`, `pg_proc`...).
+### Schéma
 
-On n'utilise pas `supabase db push` : l'historique de migrations du projet distant est vide, la commande rejouerait toute la baseline sur la production.
+```mermaid
+erDiagram
+  profiles ||--o{ books : "possède"
+  profiles ||--o{ reading_goals : "fixe"
+  profiles ||--o{ achievement_claims : "réclame"
+  households ||--o{ profiles : "regroupe"
+  households ||--o{ household_invites : "reçoit"
+  profiles ||--o{ household_invites : "invite ou est invité"
+
+  profiles {
+    uuid user_id PK
+    text display_name
+    text email
+    text friend_code UK
+    uuid household_id FK
+  }
+  households {
+    uuid id PK
+    text name
+    uuid owner_id FK
+  }
+  household_invites {
+    uuid id PK
+    uuid household_id FK
+    uuid invited_by FK
+    uuid invitee_id FK
+  }
+  books {
+    uuid id PK
+    uuid user_id FK
+    text title
+    text type
+    text status
+    text series
+    boolean is_off_series
+  }
+  reading_goals {
+    uuid user_id PK
+    int year PK
+    numeric goal
+  }
+  achievement_claims {
+    uuid user_id PK
+    text badge_id PK
+    int rank
+  }
+```
+
+Ce diagramme montre les colonnes structurantes seulement. Il se met à jour dans la même pull request que la migration qui change une table ou une relation. Le bucket de stockage `covers` et les politiques RLS sont décrits dans les migrations `storage_covers` et dans chaque migration de table.
+
+### Écrire une migration
+
+1. Créer le fichier : `supabase migration new <nom>`, puis y écrire le changement en SQL.
+2. Rejouer toute la série sur la base locale : `supabase db reset --local` (Docker requis).
+3. Lancer les tests : `supabase test db supabase/tests/database`. Un changement de politique ou de fonction s'accompagne d'un test pgTAP.
+4. Ouvrir la pull request. `rls-tests` rejoue toutes les migrations sur une base vide et lance les mêmes tests : on ne fusionne pas s'il est rouge.
+
+### Appliquer à la production
+
+Chaque étape de cette liste qui touche le projet Supabase réel attend un go.
+
+1. Une migration de données (qui modifie ou supprime des lignes) demande d'abord une sauvegarde (voir « Sauvegarde »).
+2. Lire l'état de l'historique distant : `supabase migration list --remote`. Les migrations déjà appliquées y figurent des deux côtés.
+3. Montrer ce qui va s'appliquer : `supabase db push --dry-run --remote`. Relire la liste et la valider.
+4. Appliquer : `supabase db push --remote`.
+5. Vérifier le résultat en lecture (`pg_policies`, `pg_proc`...) et relire `supabase migration list --remote`.
+
+Si une migration a déjà été appliquée à la main sur la production, on l'inscrit dans l'historique sans la rejouer : `supabase migration repair --status applied <version> --remote`.
 
 ## Sauvegarde
 
 L'offre Supabase est gratuite : pas de sauvegarde automatique.
 
-- Export avec `supabase db dump --linked`, chaque semaine et avant chaque migration de données.
+- Export avec `supabase db dump --remote`, chaque semaine et avant chaque migration de données.
 - Rangé dans `.backup/` (hors Git), les 8 derniers sont conservés.
 - Chaque export de la production attend un go.
 - Les fichiers de couvertures du Storage ne sont pas dans l'export.
+
+## Déploiement
+
+Netlify construit le site à chaque fusion sur `main` (`netlify.toml`) et redirige toutes les routes vers `index.html`. Les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` sont à définir dans les réglages du site.
+
+La version et le commit de la build en ligne s'affichent en bas de la page Compte. Quand une nouvelle build est téléchargée, l'application propose de recharger (`UpdatePrompt`) ; elle lit pour cela le fichier `version.json` émis à chaque build.
 
 ## Livrer vers `main`
 
