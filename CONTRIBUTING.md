@@ -78,22 +78,86 @@ Netlify (offre gratuite) a un quota de crédits : chaque déploiement en consomm
 
 ## Base de données
 
-Le schéma est un fichier unique, `supabase/migrations/20260101000000_baseline.sql`, qu'on modifie directement. On n'ajoute pas de fichier de migration à côté : une base neuve et la production divergeraient en silence.
+Le schéma s'écrit par migrations incrémentales, rangées dans `supabase/migrations/` et nommées `<horodatage>_<nom>.sql`. Le préfixe numérique est imposé par la CLI Supabase : on ne l'écrit pas à la main, `supabase migration new <nom>` le génère. Les neuf premières migrations (`20261210100001` à `20261210100009`) forment le schéma initial, découpé par domaine.
 
-Pour appliquer un changement au projet Supabase réel :
+Règle de fer : une migration appliquée ne se modifie jamais. Un changement, même une correction, s'écrit dans une nouvelle migration.
 
-1. Écrire le changement dans `baseline.sql` et faire passer `rls-tests`.
-2. Isoler l'instruction SQL exacte du changement (un `alter`, un `create policy`...), la relire et la valider avant de l'appliquer.
-3. L'exécuter dans le SQL Editor du tableau de bord, ou avec `supabase db query --linked`.
-4. Vérifier le résultat en lecture (`pg_policies`, `pg_proc`...).
+### Schéma
 
-On n'utilise pas `supabase db push` : l'historique de migrations du projet distant est vide, la commande rejouerait toute la baseline sur la production.
+```mermaid
+erDiagram
+  profiles ||--o{ books : "possède"
+  profiles ||--o{ reading_goals : "fixe"
+  profiles ||--o{ achievement_claims : "réclame"
+  households ||--o{ profiles : "regroupe"
+  households ||--o{ household_invites : "reçoit"
+  profiles ||--o{ household_invites : "invite ou est invité"
+
+  profiles {
+    uuid user_id PK
+    text display_name
+    text email
+    text friend_code UK
+    uuid household_id FK
+  }
+  households {
+    uuid id PK
+    text name
+    uuid owner_id FK
+  }
+  household_invites {
+    uuid id PK
+    uuid household_id FK
+    uuid invited_by FK
+    uuid invitee_id FK
+  }
+  books {
+    uuid id PK
+    uuid user_id FK
+    text title
+    text type
+    text status
+    text series
+    boolean is_off_series
+  }
+  reading_goals {
+    uuid user_id PK
+    int year PK
+    numeric goal
+  }
+  achievement_claims {
+    uuid user_id PK
+    text badge_id PK
+    int rank
+  }
+```
+
+Ce diagramme montre les colonnes structurantes seulement. Il se met à jour dans la même pull request que la migration qui change une table ou une relation. Le bucket de stockage `covers` et les politiques RLS sont décrits dans les migrations `storage_covers` et dans chaque migration de table.
+
+### Écrire une migration
+
+1. Créer le fichier : `supabase migration new <nom>`, puis y écrire le changement en SQL.
+2. Rejouer toute la série sur la base locale : `supabase db reset --local` (Docker requis).
+3. Lancer les tests : `supabase test db supabase/tests/database`. Un changement de politique ou de fonction s'accompagne d'un test pgTAP.
+4. Ouvrir la pull request. `rls-tests` rejoue toutes les migrations sur une base vide et lance les mêmes tests : on ne fusionne pas s'il est rouge.
+
+### Appliquer à la production
+
+Chaque étape de cette liste qui touche le projet Supabase réel attend un go.
+
+1. Une migration de données (qui modifie ou supprime des lignes) demande d'abord une sauvegarde (voir « Sauvegarde »).
+2. Lire l'état de l'historique distant : `supabase migration list --remote`. Les migrations déjà appliquées y figurent des deux côtés.
+3. Montrer ce qui va s'appliquer : `supabase db push --dry-run --remote`. Relire la liste et la valider.
+4. Appliquer : `supabase db push --remote`.
+5. Vérifier le résultat en lecture (`pg_policies`, `pg_proc`...) et relire `supabase migration list --remote`.
+
+Si une migration a déjà été appliquée à la main sur la production, on l'inscrit dans l'historique sans la rejouer : `supabase migration repair --status applied <version> --remote`.
 
 ## Sauvegarde
 
 L'offre Supabase est gratuite : pas de sauvegarde automatique.
 
-- Export avec `supabase db dump --linked`, chaque semaine et avant chaque migration de données.
+- Export avec `supabase db dump --remote`, chaque semaine et avant chaque migration de données.
 - Rangé dans `.backup/` (hors Git), les 8 derniers sont conservés.
 - Chaque export de la production attend un go.
 - Les fichiers de couvertures du Storage ne sont pas dans l'export.
