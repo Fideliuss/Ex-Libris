@@ -20,13 +20,11 @@ import { describeError } from '../lib/errors'
 import { BOOK_TYPES, SERIES_DRIVEN_TYPES } from '../lib/bookTypes'
 import { primaryButtonClass, backLinkClass } from '../lib/ui'
 import { formatDate, todayDateOnly } from '../lib/dates'
-import WishlistRibbon from '../components/WishlistRibbon'
 import { navigateWithViewTransition, useGoBack } from '../lib/navigation'
-import ReadingBookmark from '../components/ReadingBookmark'
 import StarRating from '../components/StarRating'
 import CoverLightbox from '../components/CoverLightbox'
 import LoadingScreen from '../components/LoadingScreen'
-import BookCoverPlaceholder from '../components/BookCoverPlaceholder'
+import BookCover from '../components/BookCover'
 import QuickRatingModal from '../components/QuickRatingModal'
 import QuickPurchaseModal from '../components/QuickPurchaseModal'
 import { buildTomeSlots } from '../lib/tomeSlots'
@@ -315,7 +313,7 @@ export default function BookDetail() {
   if (error || !book) {
     return (
       <div className="flex justify-center px-6 py-16">
-        <div className="max-w-sm w-full bg-card border-t-4 border-dashed border-stamp rounded-sm shadow-sm p-8 text-center">
+        <div className="max-w-sm w-full bg-card border border-ink/10 rounded-sm shadow-sm p-8 text-center">
           <p className="text-sm text-stamp mb-4">
             {error ?? 'Livre introuvable.'}
           </p>
@@ -384,7 +382,7 @@ export default function BookDetail() {
         </div>
 
         <div
-          className={`relative bg-card border-t-4 border-dashed rounded-sm shadow-sm p-6 ${STATUS_BORDER_CLASS[book.status]}`}
+          className="relative bg-card border border-ink/10 rounded-sm shadow-sm p-6"
         >
           {book.created_at && (
             <p className="absolute top-3 right-4 font-mono text-[10px] text-ink/70">
@@ -407,35 +405,13 @@ export default function BookDetail() {
           )}
 
           <div className="relative flex gap-6 flex-col sm:flex-row mt-3">
-            <div className="relative w-40 aspect-[2/3] shrink-0 rounded-sm border border-ink/10 bg-paper overflow-hidden mx-auto sm:mx-0">
-              {book.status === 'read' && (
-                <span className="absolute top-2 right-2 -rotate-6 border-2 border-library text-library font-mono text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm bg-card/90 z-10">
-                  {STATUS_LABELS.read}
-                </span>
-              )}
-              {book.status === 'wishlist' && <WishlistRibbon />}
-              {book.status === 'reading' && <ReadingBookmark />}
-              {book.cover_url ? (
-                <button
-                  type="button"
-                  onClick={() => setCoverExpanded(true)}
-                  aria-label="Agrandir la couverture"
-                  className="w-full h-full block focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <img
-                    src={book.cover_url}
-                    alt=""
-                    className="w-full h-full object-contain cursor-zoom-in"
-                  />
-                </button>
-              ) : (
-                <BookCoverPlaceholder
-                  title={book.title}
-                  author={book.author}
-                  volume={isSeriesVolume && !book.is_off_series ? book.series_index : null}
-                />
-              )}
-            </div>
+            <BookCover
+              book={book}
+              volume={isSeriesVolume && !book.is_off_series ? book.series_index : null}
+              onZoom={book.cover_url ? () => setCoverExpanded(true) : undefined}
+              reserveSlot={false}
+              className="w-40 self-start shrink-0 mx-auto sm:mx-0"
+            />
 
             <div className="flex-1 min-w-0">
               {isSeriesVolume ? (

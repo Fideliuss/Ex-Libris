@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import BookCardVisual from './BookCardVisual'
-import { STATUS_BORDER_CLASS } from '../lib/statusLabels'
 import { prefersReducedMotion } from '../lib/motion'
 import { primaryButtonClass } from '../lib/ui'
 
@@ -23,11 +22,7 @@ export function LivePreviewCard({ book, saving, isEdit }) {
       <p className="font-mono text-xs tracking-widest text-accent uppercase mb-2">
         Aperçu
       </p>
-      <div
-        className={`relative bg-card border-t-4 border-dashed rounded-sm shadow-lg overflow-hidden ${STATUS_BORDER_CLASS[book.status]}`}
-      >
-        <BookCardVisual book={previewBook} />
-      </div>
+      <BookCardVisual book={previewBook} />
 
       {/* En plus du bouton en bas du formulaire (utile sur un long
           formulaire, pour ne pas avoir à redescendre) : soumet le <form>

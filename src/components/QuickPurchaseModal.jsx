@@ -19,7 +19,7 @@ export default function QuickPurchaseModal({ bookTitle, bookAuthor, onConfirm, o
     <Modal
       label="Achat du livre"
       onClose={onSkip}
-      className="w-full max-w-sm bg-card border-t-4 border-dashed border-toread rounded-sm shadow-xl p-7"
+      className="w-full max-w-sm bg-card border border-ink/10 rounded-sm shadow-xl p-7"
     >
       <form onSubmit={handleSubmit}>
         <p className="font-serif text-lg font-semibold mb-1 text-center">

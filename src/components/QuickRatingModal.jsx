@@ -7,7 +7,7 @@ export default function QuickRatingModal({ bookTitle, onRate, onSkip }) {
     <Modal
       label="Noter ce livre"
       onClose={onSkip}
-      className="w-full max-w-sm bg-card border-t-4 border-dashed border-brass rounded-sm shadow-xl p-7 text-center"
+      className="w-full max-w-sm bg-card border border-ink/10 rounded-sm shadow-xl p-7 text-center"
     >
       <p className="font-serif text-lg font-semibold mb-1">Livre terminé !</p>
       <p className="text-sm text-ink/70 mb-5">

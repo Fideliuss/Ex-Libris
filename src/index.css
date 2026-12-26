@@ -23,6 +23,10 @@
   --color-on-accent: #ffffff;
   /* Vert du statut « Lu » : ce n'est plus la couleur d'action. */
   --color-library: #2f4a3c;
+  /* Contour d'une couverture sélectionnée « En cours » ou « PAL » : éclairci en
+     sombre, contrairement aux fonds de même teinte. */
+  --color-ring-reading: #8a5210;
+  --color-ring-toread: #5c3a63;
   --color-brass: #ad8a54;
   --color-stamp: #a2372e;
 
@@ -97,6 +101,8 @@
     --color-accent: #d99aa8;
     --color-on-accent: #1a0d11;
     --color-library: #5c9678;
+    --color-ring-reading: #d89a4a;
+    --color-ring-toread: #b08ab8;
     --color-brass: #c9a06c;
     --color-stamp: #d1594c;
     --color-wishlist: #6fa3c4;
@@ -111,6 +117,8 @@
   --color-accent: #d99aa8;
   --color-on-accent: #1a0d11;
   --color-library: #5c9678;
+  --color-ring-reading: #d89a4a;
+  --color-ring-toread: #b08ab8;
   --color-brass: #c9a06c;
   --color-stamp: #d1594c;
   --color-wishlist: #6fa3c4;

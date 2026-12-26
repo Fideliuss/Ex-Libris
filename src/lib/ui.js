@@ -31,10 +31,9 @@ export const toolButtonClass =
 // BookDetail, Stats, Account...
 export const labelClass = 'font-mono text-xs uppercase tracking-widest text-ink/70'
 
-// Carte "fiche" : fond, filet pointillé laiton en haut, ombre légère. À
-// combiner avec le padding propre à chaque emplacement, ex.
-// `${cardClass} p-6`.
-export const cardClass = 'bg-card border-t-4 border-dashed border-brass rounded-sm shadow-sm'
+// Carte "fiche" : fond, filet fin, ombre légère. À combiner avec le padding
+// propre à chaque emplacement, ex. `${cardClass} p-6`.
+export const cardClass = 'bg-card border border-ink/10 rounded-sm shadow-sm'
 
 // Petit lien-bouton souligné couleur bibliothèque (Modifier, Valider...).
 export const linkButtonClass =

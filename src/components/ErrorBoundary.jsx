@@ -17,7 +17,7 @@ class ErrorBoundaryImpl extends Component {
     if (this.state.error) {
       return (
         <div className="min-h-svh flex items-center justify-center p-6">
-          <div className="max-w-sm w-full bg-card border-t-4 border-dashed border-stamp rounded-sm shadow-sm p-8 text-center">
+          <div className="max-w-sm w-full bg-card border border-ink/10 rounded-sm shadow-sm p-8 text-center">
             <h1 className="font-serif text-2xl font-semibold mb-2">
               Une erreur est survenue
             </h1>
