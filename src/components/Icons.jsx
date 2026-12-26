@@ -39,6 +39,12 @@ export const CloseIcon = () => (
   </Icon>
 )
 
+export const BackIcon = () => (
+  <Icon>
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </Icon>
+)
+
 export const ResetIcon = () => (
   <Icon>
     <path d="M4 12a8 8 0 1 0 2.5-5.8" />

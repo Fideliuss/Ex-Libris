@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useOpenBookId } from '../hooks/useOpenBookId'
+import { useDrawer } from '../hooks/useOpenBookId'
 import BookCardVisual from './BookCardVisual'
 import { isPlainLeftClick } from '../lib/navigation'
 
@@ -14,7 +14,7 @@ function BookCard({
 }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const openId = useOpenBookId()
+  const { open, bookId: openId, depth } = useDrawer()
   const isOpen = openId === book.id
 
   // Parcourir les livres aux flèches fait suivre la grille.
@@ -30,8 +30,8 @@ function BookCard({
     if (!isPlainLeftClick(e)) return
     e.preventDefault()
     navigate(`/books/${book.id}`, {
-      replace: openId != null,
-      state: { background: location, order: getOrder?.() ?? [] },
+      replace: open,
+      state: { background: location, order: getOrder?.() ?? [], depth },
     })
   }
 

@@ -6,7 +6,7 @@ import { primaryButtonClass } from '../lib/ui'
 // Aperçu "façon carte de la collection" (D1 angle C, partie 2 de la fiche
 // de chantier) : retour visuel immédiat sur ce qui sera enregistré, mis à
 // jour en direct pendant la saisie (avant même le premier scan ISBN).
-export function LivePreviewCard({ book, saving, isEdit }) {
+export function LivePreviewCard({ book, saving, isEdit, inDrawer }) {
   // BookCardVisual attend un titre pour afficher une ligne correcte : un
   // champ vide donnerait un <p> vide plutôt qu'un vrai placeholder, d'où le
   // fallback local (comportement propre à cet aperçu, pas à la vraie carte).
@@ -16,9 +16,16 @@ export function LivePreviewCard({ book, saving, isEdit }) {
     // barre latérale de /account) plutôt qu'insérée dans le flux du
     // formulaire (encombrant sur un long formulaire vertical) ou un simple
     // fixed calé sur le viewport (se détache visuellement du formulaire sur
-    // un écran large). Réservée au desktop : pas de place à côté du
-    // formulaire sur un écran étroit.
-    <div className="hidden lg:block lg:w-44 lg:shrink-0 lg:sticky lg:top-24">
+    // un écran large). Masquée quand la place manque à côté du formulaire :
+    // sous `lg` sur la page, sous 30rem de large dans le volet (requête sur le
+    // conteneur, sa largeur ne suivant pas celle de l'écran).
+    <div
+      className={
+        inDrawer
+          ? 'hidden @[30rem]:block w-32 @[40rem]:w-44 shrink-0 sticky top-6'
+          : 'hidden lg:block lg:w-44 lg:shrink-0 lg:sticky lg:top-24'
+      }
+    >
       <p className="font-mono text-xs tracking-widest text-accent uppercase mb-2">
         Aperçu
       </p>
@@ -26,15 +33,18 @@ export function LivePreviewCard({ book, saving, isEdit }) {
 
       {/* En plus du bouton en bas du formulaire (utile sur un long
           formulaire, pour ne pas avoir à redescendre) : soumet le <form>
-          via l'attribut form (bouton hors de l'arbre du formulaire). */}
-      <button
-        type="submit"
-        form="book-form"
-        disabled={saving}
-        className={`w-full mt-3 rounded-full py-2 text-sm ${primaryButtonClass}`}
-      >
-        {saving ? 'Enregistrement…' : isEdit ? 'Enregistrer' : 'Ajouter'}
-      </button>
+          via l'attribut form (bouton hors de l'arbre du formulaire). Inutile
+          dans le volet, dont le bas reste toujours visible. */}
+      {!inDrawer && (
+        <button
+          type="submit"
+          form="book-form"
+          disabled={saving}
+          className={`w-full mt-3 rounded-full py-2 text-sm ${primaryButtonClass}`}
+        >
+          {saving ? 'Enregistrement…' : isEdit ? 'Enregistrer' : 'Ajouter'}
+        </button>
+      )}
     </div>
   )
 }
