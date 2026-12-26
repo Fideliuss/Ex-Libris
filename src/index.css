@@ -84,8 +84,12 @@
    éclaircies pour rester lisibles sur fond sombre. Suit la préférence
    système par défaut ; [data-theme] (posé par useTheme.js) permet de
    forcer un choix explicite dans les deux sens. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    color-scheme: dark;
     --color-paper: #141416;
     --color-card: #1c1c20;
     --color-surface: #232328;
@@ -99,6 +103,7 @@
   }
 }
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --color-paper: #141416;
   --color-card: #1c1c20;
   --color-surface: #232328;
@@ -109,6 +114,18 @@
   --color-brass: #c9a06c;
   --color-stamp: #d1594c;
   --color-wishlist: #6fa3c4;
+}
+
+/* Hauteur de la barre du haut : sous elle se calent
+   les ancres de l'index alphabétique. La navigation passe sur une seconde
+   ligne en dessous de 1280 px. */
+:root {
+  --header-h: 96px;
+}
+@media (min-width: 80rem) {
+  :root {
+    --header-h: 65px;
+  }
 }
 
 body {
@@ -192,6 +209,26 @@ body {
     animation: fade-in 0.25s ease-out both;
   }
 }
+/* Volet des filtres : il glisse depuis la gauche, le voile apparaît avec. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-left {
+    animation: drawer-left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .drawer-veil {
+    animation: fade-in-veil 0.25s ease-out both;
+  }
+}
+@keyframes drawer-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes fade-in-veil {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
