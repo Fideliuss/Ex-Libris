@@ -409,6 +409,7 @@ export default function BookDetail() {
               book={book}
               volume={isSeriesVolume && !book.is_off_series ? book.series_index : null}
               onZoom={book.cover_url ? () => setCoverExpanded(true) : undefined}
+              reserveSlot={false}
               className="w-40 self-start shrink-0 mx-auto sm:mx-0"
             />
 

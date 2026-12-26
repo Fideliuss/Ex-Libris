@@ -1,27 +1,55 @@
+import { useState } from 'react'
 import { STATUS_LABELS, STATUS_OUTLINE_CLASS } from '../lib/statusLabels'
 import BookCoverPlaceholder from './BookCoverPlaceholder'
 
-// Couverture d'un livre avec son signe d'état. Rien n'en dépasse : les signes
-// sont rognés par la couverture, et une image d'un autre format est recadrée
-// pour la remplir. `selected` trace un contour à la couleur de l'état.
-// `onZoom` rend l'image cliquable, `children` ajoute un élément par-dessus
-// (case de sélection).
-export default function BookCover({ book, volume, selected, onZoom, className = '', children }) {
+// Format d'une couverture sans image, et d'une image pas encore chargée.
+const DEFAULT_RATIO = 2 / 3
+
+// Couverture d'un livre avec son signe d'état. L'image garde son format : le
+// cadre prend ses proportions, donc rien n'est rogné et les signes restent
+// posés dessus. Il occupe un emplacement 2:3, aligné en bas, comme des livres
+// sur une étagère ; `reserveSlot={false}` (la fiche) supprime cet emplacement.
+// `selected` trace un contour à la couleur de l'état. `onZoom` rend l'image
+// cliquable, `children` ajoute un élément par-dessus (case de sélection).
+export default function BookCover({
+  book,
+  volume,
+  selected,
+  onZoom,
+  reserveSlot = true,
+  className = '',
+  children,
+}) {
+  // mémorisé avec son adresse : l'aperçu du formulaire change d'image
+  const [measured, setMeasured] = useState(null)
+  const ratio =
+    book.cover_url && measured?.url === book.cover_url ? measured.ratio : DEFAULT_RATIO
+
   const image = book.cover_url && (
     <img
       src={book.cover_url}
       alt=""
       loading="lazy"
       decoding="async"
+      onLoad={(e) => {
+        const { naturalWidth, naturalHeight } = e.currentTarget
+        if (naturalWidth && naturalHeight) {
+          setMeasured({ url: book.cover_url, ratio: naturalWidth / naturalHeight })
+        }
+      }}
       className={`w-full h-full object-cover ${onZoom ? 'cursor-zoom-in' : ''}`}
     />
   )
 
-  return (
+  // une image plus haute que l'emplacement se cale sur sa hauteur
+  const fitHeight = reserveSlot && ratio < DEFAULT_RATIO
+
+  const cover = (
     <div
-      className={`relative aspect-[2/3] overflow-hidden rounded-[2px] bg-cover shadow-[0_1px_2px_rgba(0,0,0,.18),0_12px_24px_-14px_rgba(0,0,0,.45)] ${
-        selected ? `outline-2 outline-offset-[3px] ${STATUS_OUTLINE_CLASS[book.status]}` : ''
-      } ${className}`}
+      className={`relative overflow-hidden rounded-[2px] bg-cover shadow-[0_1px_2px_rgba(0,0,0,.18),0_12px_24px_-14px_rgba(0,0,0,.45)] ${
+        fitHeight ? 'h-full' : 'w-full'
+      } ${selected ? `outline-2 outline-offset-[3px] ${STATUS_OUTLINE_CLASS[book.status]}` : ''}`}
+      style={{ aspectRatio: ratio }}
     >
       {!image ? (
         <BookCoverPlaceholder title={book.title} author={book.author} volume={volume} />
@@ -39,6 +67,14 @@ export default function BookCover({ book, volume, selected, onZoom, className = 
       )}
       <StatusSign status={book.status} />
       {children}
+    </div>
+  )
+
+  if (!reserveSlot) return <div className={className}>{cover}</div>
+
+  return (
+    <div className={`relative aspect-[2/3] ${className}`}>
+      <div className="absolute inset-0 flex items-end justify-center">{cover}</div>
     </div>
   )
 }
