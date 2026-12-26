@@ -1,7 +1,8 @@
-import { memo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { memo, useEffect, useRef } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useOpenBookId } from '../hooks/useOpenBookId'
 import BookCardVisual from './BookCardVisual'
-import { isPlainLeftClick, navigateWithViewTransition } from '../lib/navigation'
+import { isPlainLeftClick } from '../lib/navigation'
 
 function BookCard({
   book,
@@ -9,16 +10,31 @@ function BookCard({
   selected,
   onToggleSelect,
   onStartSelection,
+  getOrder,
 }) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const openId = useOpenBookId()
+  const isOpen = openId === book.id
 
+  // Parcourir les livres aux flèches fait suivre la grille.
+  const cardRef = useRef(null)
+  useEffect(() => {
+    if (isOpen) cardRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [isOpen])
+
+  // La fiche s'ouvre en volet : la page actuelle reste affichée derrière
+  // (`background`), avec l'ordre de ses livres pour les flèches. Un volet déjà
+  // ouvert est remplacé plutôt qu'empilé.
   function handleOpen(e) {
     if (!isPlainLeftClick(e)) return
     e.preventDefault()
-    navigateWithViewTransition(navigate, `/books/${book.id}`, {
-      preload: () => import('../pages/BookDetail'),
+    navigate(`/books/${book.id}`, {
+      replace: openId != null,
+      state: { background: location, order: getOrder?.() ?? [] },
     })
   }
+
   const overlay = selectable ? (
     <span
       aria-hidden="true"
@@ -46,17 +62,18 @@ function BookCard({
   )
 
   const content = (
-    <BookCardVisual book={book} selected={selectable && selected}>
+    <BookCardVisual book={book} selected={selectable ? selected : isOpen}>
       {overlay}
     </BookCardVisual>
   )
 
   const baseClass =
-    'group relative block w-full self-start text-left rounded-[2px] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-paper'
+    'group relative block w-full self-start scroll-my-28 text-left rounded-[2px] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-paper'
 
   if (selectable) {
     return (
       <button
+        ref={cardRef}
         type="button"
         onClick={() => onToggleSelect(book.id)}
         aria-pressed={selected}
@@ -68,7 +85,7 @@ function BookCard({
   }
 
   return (
-    <Link to={`/books/${book.id}`} onClick={handleOpen} className={baseClass}>
+    <Link ref={cardRef} to={`/books/${book.id}`} onClick={handleOpen} className={baseClass}>
       {content}
     </Link>
   )

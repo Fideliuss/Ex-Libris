@@ -1,5 +1,5 @@
 import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
-import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { withoutFilters } from '../hooks/useCollectionFilters'
 import { useHouseholdBooks } from '../hooks/useHouseholdBooks'
@@ -21,10 +21,11 @@ const NAV_IDLE = 'border-transparent text-ink/70 hover:text-accent'
 
 // Coque commune : la barre du haut pour un utilisateur connecté, puis la page.
 // Sans session (page vitrine sur "/"), seule la page est rendue.
-export default function AppShell() {
+// `navigationType` vient d'App.jsx : sous des <Routes location={...}>, le
+// routeur annonce toujours "POP".
+export default function AppShell({ navigationType }) {
   const { session } = useAuth()
   const { pathname } = useLocation()
-  const navigationType = useNavigationType()
 
   // La barre reste à l'écran pendant le défilement : on peut donc changer de
   // page depuis le milieu d'une liste, et la suivante doit s'ouvrir en haut.

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getBook, getSeriesSiblings, updateBook } from '../lib/books'
 import { getMissingFields } from '../lib/bookCompleteness'
@@ -127,14 +128,20 @@ function TomeChips({ slots, currentId, onSelect }) {
   )
 }
 
-export default function BookDetail() {
+// `drawer` : présent quand la fiche s'affiche dans le volet (voir
+// BookDrawer.jsx), absent sur la page entière (lien direct, statistiques).
+export default function BookDetail({ drawer }) {
   const { id } = useParams()
   const navigate = useNavigate()
   const goBack = useGoBack('/')
   const { user } = useAuth()
-  const { members, upsertBook } = useLibraryData()
-  const [book, setBook] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const { members, upsertBook, allBooks } = useLibraryData()
+  // Dans le volet, le livre est déjà connu de la collection : l'afficher tout
+  // de suite évite un écran de chargement à chaque livre parcouru.
+  const [book, setBook] = useState(() =>
+    drawer ? (allBooks.find((b) => b.id === id) ?? null) : null,
+  )
+  const [loading, setLoading] = useState(() => !book)
   const [error, setError] = useState(null)
   const [coverExpanded, setCoverExpanded] = useState(false)
   const [statusSaving, setStatusSaving] = useState(false)
@@ -273,13 +280,17 @@ export default function BookDetail() {
     (sibling, direction) => {
       if (!sibling) return
       setCoverExpanded(false)
+      if (drawer) {
+        drawer.goTo(sibling.id)
+        return
+      }
       navigateWithViewTransition(navigate, `/books/${sibling.id}`, {
         direction,
         replace: true,
         preload: () => import('./BookDetail'),
       })
     },
-    [navigate],
+    [navigate, drawer],
   )
 
   // Le sens de la transition suit la position dans la rangée (tomes puis
@@ -292,8 +303,11 @@ export default function BookDetail() {
 
   // Flèches du clavier : navigue vers le tome précédent/suivant, sauf si le
   // focus est dans un champ de formulaire (select du statut, etc.) ou que la
-  // couverture est agrandie.
+  // couverture est agrandie. Dans le volet, elles parcourent la liste des
+  // livres : les tomes s'y choisissent par leurs pastilles.
+  const inDrawer = Boolean(drawer)
   useEffect(() => {
+    if (inDrawer) return
     function handleKeyDown(e) {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
       if (coverExpanded) return
@@ -304,10 +318,10 @@ export default function BookDetail() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [prevSibling, nextSibling, coverExpanded, goToSibling])
+  }, [inDrawer, prevSibling, nextSibling, coverExpanded, goToSibling])
 
   if (loading) {
-    return <LoadingScreen />
+    return <LoadingScreen fullScreen={!drawer} />
   }
 
   if (error || !book) {
@@ -319,7 +333,7 @@ export default function BookDetail() {
           </p>
           <button
             type="button"
-            onClick={goBack}
+            onClick={drawer ? drawer.close : goBack}
             className="text-sm text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
           >
             ← Retour à la collection
@@ -355,37 +369,42 @@ export default function BookDetail() {
   const bookOwner = members.find((m) => m.userId === book.user_id)
   const bookOwnerLabel = bookOwner?.displayName ?? bookOwner?.email ?? 'l’autre bibliothèque'
 
+  const ownerAction =
+    book.user_id === user?.id ? (
+      <button
+        type="button"
+        onClick={() => navigate(`/books/${id}/edit`)}
+        className={`shrink-0 rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
+      >
+        Modifier
+      </button>
+    ) : (
+      <span className="shrink-0 font-mono text-xs uppercase tracking-widest text-brass">
+        Livre de {bookOwnerLabel}
+      </span>
+    )
+
   return (
     <div className="p-6">
       <div className="max-w-2xl mx-auto">
-        <div className="flex items-center justify-between mb-4 gap-4">
-          <button
-            type="button"
-            onClick={goBack}
-            className={backLinkClass}
-          >
-            ← Retour à la collection
-          </button>
-          {book.user_id === user?.id ? (
-            <button
-              type="button"
-              onClick={() => navigate(`/books/${id}/edit`)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
-            >
-              Modifier
+        {drawer ? (
+          drawer.actionsSlot && createPortal(ownerAction, drawer.actionsSlot)
+        ) : (
+          <div className="flex items-center justify-between mb-4 gap-4">
+            <button type="button" onClick={goBack} className={backLinkClass}>
+              ← Retour à la collection
             </button>
-          ) : (
-            <span className="shrink-0 font-mono text-xs uppercase tracking-widest text-brass">
-              Livre de {bookOwnerLabel}
-            </span>
-          )}
-        </div>
+            {ownerAction}
+          </div>
+        )}
 
         <div
-          className="relative bg-card border border-ink/10 rounded-sm shadow-sm p-6"
+          className={
+            drawer ? 'relative' : 'relative bg-card border border-ink/10 rounded-sm shadow-sm p-6'
+          }
         >
           {book.created_at && (
-            <p className="absolute top-3 right-4 font-mono text-[10px] text-ink/70">
+            <p className="text-right font-mono text-[10px] text-ink/70 -mt-3 mb-2">
               Ajouté le {formatDate(book.created_at.slice(0, 10))}
             </p>
           )}
