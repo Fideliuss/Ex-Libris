@@ -15,12 +15,12 @@ import CollectionFilters from '../components/CollectionFilters'
 import BulkActionBar from '../components/BulkActionBar'
 import LoadingScreen from '../components/LoadingScreen'
 import Modal from '../components/Modal'
-import { useMediaQuery } from '../hooks/useMediaQuery'
+import { CloseIcon, ResetIcon, SelectIcon, SlidersIcon, ChevronIcon, SortIcon } from '../components/Icons'
 import EmptyState from '../components/EmptyState'
 import AlphabetIndex from '../components/AlphabetIndex'
 import { prefersReducedMotion } from '../lib/motion'
-import { safeLocal, safeSession } from '../lib/safeStorage'
-import { primaryButtonClass, secondaryButtonClass, labelClass } from '../lib/ui'
+import { safeSession } from '../lib/safeStorage'
+import { primaryButtonClass, secondaryButtonClass, toolButtonClass, labelClass } from '../lib/ui'
 
 const SORT_GROUPS = [
   { label: 'Alphabétique', keys: ['title', 'author'] },
@@ -29,7 +29,6 @@ const SORT_GROUPS = [
 ]
 
 const SCROLL_KEY = 'exlibris:collectionScroll'
-const FILTERS_HIDDEN_KEY = 'exlibris:collectionFiltersHidden'
 
 const TAB_TITLES = { collection: 'Collection', wishlist: 'Wishlist', todo: 'À compléter' }
 
@@ -56,18 +55,9 @@ export default function Collection() {
   const { search, selectedTags, publisher, author, collection, edition, series, universe, type, status } =
     filters
 
-  // Colonne à gauche à partir de 1024 px (repliable, choix mémorisé), panneau
-  // à la demande en dessous.
-  const wide = useMediaQuery('(min-width: 1024px)')
-  const [filtersHidden, setFiltersHidden] = useState(
-    () => safeLocal.get(FILTERS_HIDDEN_KEY) === '1',
-  )
-  const [panelOpen, setPanelOpen] = useState(false)
-
-  function toggleSidebar() {
-    safeLocal.set(FILTERS_HIDDEN_KEY, filtersHidden ? '0' : '1')
-    setFiltersHidden(!filtersHidden)
-  }
+  // Les filtres s'ouvrent en volet par-dessus la grille, qui se met à jour
+  // derrière lui.
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState(() => new Set())
@@ -382,7 +372,6 @@ export default function Collection() {
   }
 
   const hasBooks = !loading && !error && books.length > 0
-  const showSidebar = hasBooks && wide && !filtersHidden
   const activeFilterCount =
     [publisher, author, collection, edition, series, universe, type, status].filter(Boolean)
       .length + (selectedTags.length > 0 ? 1 : 0)
@@ -423,33 +412,12 @@ export default function Collection() {
     />
   )
 
-  const toolbarLinkClass =
-    'text-sm text-ink/70 hover:text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm'
-
   return (
     <div className={selectionMode ? 'pb-40' : 'pb-24'}>
-      <div className="lg:flex">
-        {showSidebar && (
-          <aside
-            aria-label="Filtres"
-            className={`w-60 shrink-0 self-start sticky top-(--header-h) h-[calc(100dvh-var(--header-h))] overflow-y-auto overscroll-contain [scrollbar-width:thin] border-r border-ink/10 px-6 py-5 ${selectionMode ? 'pb-40' : ''}`}
-          >
-            <div className="flex items-center justify-between mb-5">
-              <p className="text-sm font-semibold">Filtres</p>
-              <button type="button" onClick={toggleSidebar} className={toolbarLinkClass}>
-                Masquer
-              </button>
-            </div>
-            {filterPanel}
-          </aside>
-        )}
-
-        <main
-          key={ownerId}
-          className={`flex-1 min-w-0 pt-6 pl-6 lg:pl-8 fade-in ${
-            hasLetters ? 'pr-6 sm:pr-14' : 'pr-6 lg:pr-8'
-          }`}
-        >
+      <main
+        key={ownerId}
+        className={`pt-6 pl-6 lg:pl-8 fade-in ${hasLetters ? 'pr-6 sm:pr-14' : 'pr-6 lg:pr-8'}`}
+      >
         {hasBooks && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-5">
             <h1 className="font-serif text-3xl lg:text-4xl">{TAB_TITLES[collectionTab]}</h1>
@@ -458,11 +426,7 @@ export default function Collection() {
                 <p className="font-mono text-xs text-ink/70">
                   {selectedIds.size} sélectionné{selectedIds.size > 1 ? 's' : ''}
                 </p>
-                <button
-                  type="button"
-                  onClick={toggleSelectAll}
-                  className="text-xs text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
-                >
+                <button type="button" onClick={toggleSelectAll} className={toolButtonClass}>
                   {selectedIds.size === visibleBooks.length
                     ? 'Tout désélectionner'
                     : 'Tout sélectionner'}
@@ -475,6 +439,28 @@ export default function Collection() {
               </p>
             )}
 
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={filtersOpen}
+              className={toolButtonClass}
+            >
+              <SlidersIcon />
+              Filtres
+              {activeFilterCount > 0 && (
+                <span className="rounded-full bg-accent px-1.5 text-xs leading-5 text-on-accent">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+            {hasActiveFilters && (
+              <button type="button" onClick={resetFilters} className={toolButtonClass}>
+                <ResetIcon />
+                Réinitialiser
+              </button>
+            )}
+
             <div className="hidden sm:block flex-1" />
 
             <input
@@ -483,53 +469,43 @@ export default function Collection() {
               onChange={(e) => setFilter.search(e.target.value)}
               placeholder="Titre, auteur ou ISBN"
               aria-label="Rechercher par titre, auteur ou ISBN"
-              className="w-full sm:w-64 border-b border-ink/20 bg-transparent py-2 text-sm placeholder:text-ink/70 focus:outline-none focus:border-accent"
+              className="order-last w-full sm:order-none sm:w-64 border-b border-ink/20 bg-transparent py-2 text-sm placeholder:text-ink/70 focus:outline-none focus:border-accent"
             />
-
-            {!wide ? (
-              <button
-                type="button"
-                onClick={() => setPanelOpen(true)}
-                aria-haspopup="dialog"
-                className={`rounded-full px-3 py-1.5 text-sm ${secondaryButtonClass}`}
-              >
-                Filtres{activeFilterCount > 0 && ` (${activeFilterCount})`}
-              </button>
-            ) : (
-              filtersHidden && (
-                <button type="button" onClick={toggleSidebar} className={toolbarLinkClass}>
-                  Afficher les filtres{activeFilterCount > 0 && ` (${activeFilterCount})`}
-                </button>
-              )
-            )}
 
             {isMine && visibleBooks.length > 0 && (
               <button
                 type="button"
                 onClick={() => (selectionMode ? exitSelectionMode() : setSelectionMode(true))}
-                className={toolbarLinkClass}
+                aria-pressed={selectionMode}
+                className={toolButtonClass}
               >
+                {selectionMode ? <CloseIcon /> : <SelectIcon />}
                 {selectionMode ? 'Annuler' : 'Sélectionner'}
               </button>
             )}
             {!selectionMode && visibleBooks.length > 0 && (
-              <div className="flex items-center gap-1">
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                  aria-label="Trier par"
-                  className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  {SORT_GROUPS.map((group) => (
-                    <optgroup key={group.label} label={group.label}>
-                      {group.keys.map((key) => (
-                        <option key={key} value={key}>
-                          {SORT_OPTIONS[key].label}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
+              <div className="flex items-center gap-1.5">
+                <div className="relative">
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                    aria-label="Trier par"
+                    className={`${toolButtonClass} appearance-none pr-9`}
+                  >
+                    {SORT_GROUPS.map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.keys.map((key) => (
+                          <option key={key} value={key}>
+                            {SORT_OPTIONS[key].label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink/70">
+                    <ChevronIcon />
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={toggleDirection}
@@ -539,9 +515,9 @@ export default function Collection() {
                       : 'Ordre croissant (cliquer pour inverser)'
                   }
                   aria-label="Inverser l'ordre du tri"
-                  className="rounded-sm border border-ink/20 bg-surface w-7 h-7 flex items-center justify-center text-ink/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className={`${toolButtonClass} w-9 justify-center !px-0`}
                 >
-                  <span aria-hidden="true">{direction === 'desc' ? '↓' : '↑'}</span>
+                  <SortIcon descending={direction === 'desc'} />
                 </button>
               </div>
             )}
@@ -658,30 +634,39 @@ export default function Collection() {
               )}
             </div>
         )}
-        </main>
-      </div>
+      </main>
 
-      {panelOpen && !wide && hasBooks && (
+      {filtersOpen && hasBooks && (
         <Modal
           label="Filtres"
-          onClose={() => setPanelOpen(false)}
-          overlayClass="bg-ink/50"
-          className="fixed inset-y-0 left-0 w-80 max-w-[85vw] overflow-y-auto overscroll-contain bg-card p-6 shadow-xl"
+          onClose={() => setFiltersOpen(false)}
+          overlayClass="bg-ink/25 drawer-veil"
+          className="drawer-left fixed inset-y-0 left-0 flex w-80 max-w-[85vw] flex-col bg-card shadow-2xl"
         >
-          <div className="flex items-center justify-between mb-5">
-            <p className="font-serif text-xl">Filtres</p>
-            <button type="button" onClick={() => setPanelOpen(false)} className={toolbarLinkClass}>
-              Fermer
+          <div className="flex items-center justify-between border-b border-ink/10 px-6 py-4">
+            <p className="font-serif text-2xl">Filtres</p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setFiltersOpen(false)}
+              aria-label="Fermer les filtres"
+              className={`${toolButtonClass} w-9 justify-center !px-0`}
+            >
+              <CloseIcon />
             </button>
           </div>
-          {filterPanel}
-          <button
-            type="button"
-            onClick={() => setPanelOpen(false)}
-            className={`mt-6 w-full rounded-full px-4 py-2.5 text-sm ${primaryButtonClass}`}
-          >
-            Voir {filteredBooks.length} livre{filteredBooks.length > 1 ? 's' : ''}
-          </button>
+          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5 [scrollbar-width:thin]">
+            {filterPanel}
+          </div>
+          <div className="border-t border-ink/10 px-6 py-4">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className={`w-full rounded-full px-4 py-2.5 text-sm ${primaryButtonClass}`}
+            >
+              Voir {filteredBooks.length} livre{filteredBooks.length > 1 ? 's' : ''}
+            </button>
+          </div>
         </Modal>
       )}
 

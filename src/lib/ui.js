@@ -22,6 +22,11 @@ export const dangerButtonClass =
 export const dangerOutlineButtonClass =
   'border border-stamp/40 text-stamp hover:bg-stamp-fill hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-stamp disabled:opacity-60'
 
+// Bouton d'outil (Filtres, Sélectionner, Fermer...) : pilule discrète avec
+// icône. `aria-pressed` le montre enclenché.
+export const toolButtonClass =
+  'inline-flex items-center gap-2 h-9 shrink-0 rounded-full border border-ink/15 bg-surface px-3.5 text-sm text-ink/80 hover:border-accent hover:text-accent aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60'
+
 // Étiquette de section/champ (petites capitales espacées) : Collection,
 // BookDetail, Stats, Account...
 export const labelClass = 'font-mono text-xs uppercase tracking-widest text-ink/70'
