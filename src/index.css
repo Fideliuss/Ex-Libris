@@ -84,8 +84,12 @@
    éclaircies pour rester lisibles sur fond sombre. Suit la préférence
    système par défaut ; [data-theme] (posé par useTheme.js) permet de
    forcer un choix explicite dans les deux sens. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
+    color-scheme: dark;
     --color-paper: #141416;
     --color-card: #1c1c20;
     --color-surface: #232328;
@@ -99,6 +103,7 @@
   }
 }
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --color-paper: #141416;
   --color-card: #1c1c20;
   --color-surface: #232328;
@@ -109,6 +114,18 @@
   --color-brass: #c9a06c;
   --color-stamp: #d1594c;
   --color-wishlist: #6fa3c4;
+}
+
+/* Hauteur de la barre du haut : sous elle se calent la colonne de filtres et
+   les ancres de l'index alphabétique. La navigation passe sur une seconde
+   ligne en dessous de 1280 px. */
+:root {
+  --header-h: 96px;
+}
+@media (min-width: 80rem) {
+  :root {
+    --header-h: 65px;
+  }
 }
 
 body {

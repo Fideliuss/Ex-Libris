@@ -74,7 +74,7 @@ export default function BulkActionBar({
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-40 bg-card border-t border-ink/15 shadow-lg">
-      <div className="max-w-5xl mx-auto p-4 space-y-3">
+      <div className="px-6 lg:px-8 py-4 space-y-3">
         {error && (
           <p role="alert" className="text-sm text-stamp">
             {error}
