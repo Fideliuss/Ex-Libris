@@ -8,6 +8,7 @@ import { isBookIncomplete } from '../lib/bookCompleteness'
 import { primaryButtonClass } from '../lib/ui'
 import HouseholdSwitchBadge from './HouseholdSwitchBadge'
 import LoadingScreen from './LoadingScreen'
+import Logo from './Logo'
 
 // Pages qui montrent la bibliothèque d'un membre du foyer : ce sont les
 // seules où le sélecteur de foyer a un effet.
@@ -105,8 +106,7 @@ function AppHeader() {
           to={collectionHref('collection')}
           className="flex items-center gap-2 xl:mr-6 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <img src="/favicon.svg" alt="" className="w-7 h-7" />
-          <span className="font-serif text-2xl italic">Ex Libris</span>
+          <Logo />
         </Link>
 
         <nav

@@ -8,6 +8,7 @@ import { STRINGS } from '../lib/landingStrings'
 import BookCoverPlaceholder from '../components/BookCoverPlaceholder'
 import { STATUS_LABELS } from '../lib/statusLabels'
 import { primaryButtonClass } from '../lib/ui'
+import Logo from '../components/Logo'
 import { TIER_METAL, SEAL_WAX } from '../lib/achievementVisuals'
 
 const LANG_STORAGE_KEY = 'landing-lang'
@@ -56,8 +57,7 @@ function Nav() {
     <header className="sticky top-0 z-20 bg-paper/80 backdrop-blur border-b border-ink/10">
       <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
         <a href="#top" className="flex items-center gap-2">
-          <img src="/favicon.svg" alt="" className="w-6 h-6" />
-          <span className="font-serif text-lg font-semibold">Ex Libris</span>
+          <Logo markClass="w-7 h-7" textClass="text-xl" />
         </a>
         <nav className="hidden sm:flex items-center gap-6 text-sm text-ink/70">
           <a href="#features" className="hover:text-ink">
