@@ -1,10 +1,11 @@
-import { Suspense, useLayoutEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { withoutFilters } from '../hooks/useCollectionFilters'
 import { useHouseholdBooks } from '../hooks/useHouseholdBooks'
 import { useSignOut } from '../hooks/useSignOut'
 import { isBookIncomplete } from '../lib/bookCompleteness'
+import { safeSession } from '../lib/safeStorage'
 import { primaryButtonClass } from '../lib/ui'
 import HouseholdSwitchBadge from './HouseholdSwitchBadge'
 import LoadingScreen from './LoadingScreen'
@@ -56,9 +57,15 @@ function AppHeader() {
   const onCollection = pathname === '/'
 
   // Filtres et tri de la collection vivent dans son URL : on les retient pour
-  // les retrouver en y revenant depuis une autre page.
-  const [lastSearch, setLastSearch] = useState('')
+  // les retrouver en y revenant depuis une autre page. Gardés hors de React,
+  // car la barre est remontée à chaque changement de page (voir ErrorBoundary),
+  // et par compte.
+  const storageKey = `ex-libris:collection-search:${user?.id}`
+  const [lastSearch, setLastSearch] = useState(() => safeSession.get(storageKey) ?? '')
   if (onCollection && search !== lastSearch) setLastSearch(search)
+  useEffect(() => {
+    safeSession.set(storageKey, lastSearch)
+  }, [storageKey, lastSearch])
 
   const counts = useMemo(() => {
     const owned = books.filter((book) => book.status !== 'wishlist')
