@@ -16,7 +16,8 @@ import { describeError } from '../lib/errors'
 import { BOOK_TYPES, SERIES_DRIVEN_TYPES } from '../lib/bookTypes'
 import { backLinkClass } from '../lib/ui'
 import { formatDate, todayDateOnly } from '../lib/dates'
-import { navigateWithViewTransition, useGoBack } from '../lib/navigation'
+import { useGoBack } from '../lib/navigation'
+import { rememberShelf } from '../lib/shelfMotion'
 import StarRating from '../components/StarRating'
 import CoverLightbox from '../components/CoverLightbox'
 import LoadingScreen from '../components/LoadingScreen'
@@ -24,7 +25,7 @@ import BookShelf from '../components/BookShelf'
 import ReadingJourney from '../components/ReadingJourney'
 import QuickRatingModal from '../components/QuickRatingModal'
 import QuickPurchaseModal from '../components/QuickPurchaseModal'
-import { buildTomeSlots } from '../lib/tomeSlots'
+import { buildTomeSlots, sortSiblings } from '../lib/tomeSlots'
 import { buildReadingJourney } from '../lib/readingJourney'
 import { volumeLabel } from '../lib/volumeLabel'
 
@@ -39,17 +40,22 @@ export default function BookDetail({ drawer }) {
   const goBack = useGoBack('/')
   const { user } = useAuth()
   const { members, upsertBook, allBooks } = useLibraryData()
-  // Dans le volet, le livre est déjà connu de la collection : l'afficher tout
-  // de suite évite un écran de chargement à chaque livre parcouru.
-  const [book, setBook] = useState(() =>
-    drawer ? (allBooks.find((b) => b.id === id) ?? null) : null,
-  )
+  // Le livre et ses tomes sont souvent déjà connus de la collection : les
+  // afficher tout de suite évite un écran de chargement, et l'étagère est
+  // complète dès le départ pour l'animation d'un tome à l'autre.
+  const [book, setBook] = useState(() => allBooks.find((b) => b.id === id) ?? null)
   const [loading, setLoading] = useState(() => !book)
   const [error, setError] = useState(null)
   const [coverExpanded, setCoverExpanded] = useState(false)
   const [statusSaving, setStatusSaving] = useState(false)
   const [statusError, setStatusError] = useState(null)
-  const [seriesSiblings, setSeriesSiblings] = useState([])
+  const [seriesSiblings, setSeriesSiblings] = useState(() =>
+    book?.series
+      ? sortSiblings(
+          allBooks.filter((b) => b.series === book.series && b.user_id === book.user_id),
+        )
+      : [],
+  )
   const [showRatingPrompt, setShowRatingPrompt] = useState(false)
   const [showPurchasePrompt, setShowPurchasePrompt] = useState(false)
 
@@ -151,9 +157,8 @@ export default function BookDetail({ drawer }) {
       .then((data) => {
         if (active) setSeriesSiblings(data)
       })
-      .catch(() => {
-        if (active) setSeriesSiblings([])
-      })
+      // hors ligne : la liste tirée de la collection reste affichée
+      .catch(() => {})
     return () => {
       active = false
     }
@@ -180,29 +185,18 @@ export default function BookDetail({ drawer }) {
   // sinon "Retour à la collection" doit défaire toute la chaîne de tomes
   // visités avant de revenir en arrière.
   const goToSibling = useCallback(
-    (sibling, direction) => {
+    (sibling) => {
       if (!sibling) return
       setCoverExpanded(false)
       if (drawer) {
         drawer.goTo(sibling.id)
         return
       }
-      navigateWithViewTransition(navigate, `/books/${sibling.id}`, {
-        direction,
-        replace: true,
-        preload: () => import('./BookDetail'),
-      })
+      rememberShelf(sibling.id)
+      navigate(`/books/${sibling.id}`, { replace: true })
     },
     [navigate, drawer],
   )
-
-  // Le sens de la transition suit la position dans la rangée (tomes puis
-  // hors-séries), pas le numéro : un hors-série 1 est après le tome 40.
-  function handleChipSelect(slot) {
-    const from = tomeSlots.findIndex((s) => s.id === id)
-    const to = tomeSlots.findIndex((s) => s.id === slot.id)
-    goToSibling({ id: slot.id }, to < from ? 'back' : 'forward')
-  }
 
   // Flèches du clavier : navigue vers le tome précédent/suivant, sauf si le
   // focus est dans un champ de formulaire (select du statut, etc.) ou que la
@@ -216,8 +210,8 @@ export default function BookDetail({ drawer }) {
       if (coverExpanded) return
       const tag = document.activeElement?.tagName
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return
-      if (e.key === 'ArrowLeft' && prevSibling) goToSibling(prevSibling, 'back')
-      if (e.key === 'ArrowRight' && nextSibling) goToSibling(nextSibling, 'forward')
+      if (e.key === 'ArrowLeft' && prevSibling) goToSibling(prevSibling)
+      if (e.key === 'ArrowRight' && nextSibling) goToSibling(nextSibling)
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
@@ -332,7 +326,7 @@ export default function BookDetail({ drawer }) {
             book={book}
             slots={tomeSlots}
             volume={isSeriesVolume && !book.is_off_series ? book.series_index : null}
-            onSelect={handleChipSelect}
+            onSelect={goToSibling}
             onZoom={book.cover_url ? () => setCoverExpanded(true) : undefined}
           />
 

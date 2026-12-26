@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { playShelfArrival, shelfArrival } from '../lib/shelfMotion'
 import { STATUS_BADGE_CLASS, STATUS_LABELS } from '../lib/statusLabels'
 import { buildShelf } from '../lib/tomeSlots'
 import { chipLabel, volumeLabel } from '../lib/volumeLabel'
@@ -28,6 +29,11 @@ export default function BookShelf({ book, slots, volume, onSelect, onZoom }) {
     const current = row?.querySelector('[data-current]')
     if (current) row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2
   }, [book.id, items.length])
+
+  // Venu d'un autre tome de l'étagère : ce livre en sort, l'autre s'y range.
+  // Venu d'ailleurs : un simple fondu. Après le centrage ci-dessus.
+  const [fade] = useState(() => !shelfArrival(book.id))
+  useLayoutEffect(() => playShelfArrival(scrollRef.current, book.id), [book.id])
 
   // de quel côté il reste des tomes hors champ
   const [hidden, setHidden] = useState({ before: false, after: false })
@@ -78,6 +84,7 @@ export default function BookShelf({ book, slots, volume, onSelect, onZoom }) {
       return (
         <span
           key={item.key}
+          data-shelf={item.key}
           role="img"
           aria-label={label}
           title={label}
@@ -92,6 +99,7 @@ export default function BookShelf({ book, slots, volume, onSelect, onZoom }) {
       return (
         <span
           key={`gap-${item.index}`}
+          data-shelf={`gap-${item.index}`}
           role="img"
           aria-label={label}
           title={label}
@@ -112,6 +120,7 @@ export default function BookShelf({ book, slots, volume, onSelect, onZoom }) {
     return (
       <button
         key={item.id}
+        data-shelf={item.id}
         type="button"
         onClick={() => onSelect(item)}
         aria-label={label}
@@ -130,7 +139,7 @@ export default function BookShelf({ book, slots, volume, onSelect, onZoom }) {
   }
 
   return (
-    <div className="bg-ink/[.04] px-4 pb-6 pt-4">
+    <div className={`bg-ink/[.04] px-4 pb-6 pt-4 ${fade ? 'fade-in' : ''}`}>
       <div className="relative">
         {(hidden.before || hidden.after) && (
           <>
@@ -160,6 +169,7 @@ export default function BookShelf({ book, slots, volume, onSelect, onZoom }) {
         )}
         <div
           ref={scrollRef}
+          data-shelf-row
           onScroll={measure}
           className="relative overflow-x-auto px-2 pt-3 [container-type:inline-size] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
@@ -171,7 +181,7 @@ export default function BookShelf({ book, slots, volume, onSelect, onZoom }) {
             <div className={`justify-end ${SIDE}`}>
               {items.slice(0, middle).map(renderItem)}
             </div>
-            <div data-current className="shrink-0">
+            <div data-current data-shelf={book.id} className="shrink-0">
               <BookCover
                 book={book}
                 volume={volume}

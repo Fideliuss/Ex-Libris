@@ -77,3 +77,13 @@ export function buildShelf(slots, book) {
   if (position < 0) return [current, ...slots]
   return slots.map((slot, i) => (i === position ? current : slot))
 }
+
+// Même ordre que getSeriesSiblings (books.js) : les tomes puis les
+// hors-séries, par numéro, ceux sans numéro en dernier.
+export function sortSiblings(books) {
+  return [...books].sort(
+    (a, b) =>
+      Boolean(a.is_off_series) - Boolean(b.is_off_series) ||
+      (a.series_index ?? Infinity) - (b.series_index ?? Infinity),
+  )
+}

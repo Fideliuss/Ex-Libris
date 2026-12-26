@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useGoBack } from '../lib/navigation'
+import { rememberShelf } from '../lib/shelfMotion'
 import { ChevronIcon, CloseIcon } from './Icons'
 import LoadingScreen from './LoadingScreen'
 
@@ -31,7 +32,11 @@ export default function BookDrawer() {
   // replace : parcourir des livres n'empile pas d'historique, un seul
   // « Retour » referme le volet.
   const goTo = useCallback(
-    (bookId) => navigate(`/books/${bookId}`, { replace: true, state }),
+    (bookId) => {
+      // entre deux tomes d'une série, l'étagère s'anime
+      rememberShelf(bookId)
+      navigate(`/books/${bookId}`, { replace: true, state })
+    },
     [navigate, state],
   )
 

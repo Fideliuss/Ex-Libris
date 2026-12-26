@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GAP_COLLAPSE_THRESHOLD, buildShelf, buildTomeSlots } from './tomeSlots'
+import { GAP_COLLAPSE_THRESHOLD, buildShelf, buildTomeSlots, sortSiblings } from './tomeSlots'
 
 const owned = (index) => ({ id: `id${index}`, series_index: index, status: 'read' })
 const types = (slots) => slots.map((s) => s.type)
@@ -136,5 +136,18 @@ describe('buildShelf', () => {
     const shelf = buildShelf(slots, { id: 'x', series_index: null })
     expect(types(shelf)).toEqual(['current', 'owned', 'owned', 'gap', 'owned'])
     expect(buildShelf([], { id: 'x' })).toEqual([{ type: 'current' }])
+  })
+})
+
+describe('sortSiblings', () => {
+  it('orders volumes then off-series books, unnumbered ones last', () => {
+    const books = [
+      { id: 'hs', series_index: 1, is_off_series: true },
+      { id: 'none', series_index: null },
+      { id: 't2', series_index: 2 },
+      { id: 't1', series_index: 1, is_off_series: false },
+    ]
+    expect(sortSiblings(books).map((b) => b.id)).toEqual(['t1', 't2', 'none', 'hs'])
+    expect(books[0].id).toBe('hs')
   })
 })
