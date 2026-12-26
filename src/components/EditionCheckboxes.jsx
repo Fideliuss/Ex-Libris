@@ -2,10 +2,10 @@ import { BINDING_TYPES, EDITION_GROUPS, EDITION_TYPES } from '../lib/editionType
 import { labelClass } from '../lib/ui'
 
 const chipClass =
-  'px-2.5 py-1 text-xs rounded-full border focus:outline-none focus-visible:ring-2 focus-visible:ring-library'
-const chipActiveClass = 'bg-library-fill text-white border-library'
+  'px-2.5 py-1 text-xs rounded-full border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+const chipActiveClass = 'bg-accent text-on-accent border-accent'
 const chipInactiveClass =
-  'border-ink/20 text-ink/70 hover:border-library hover:text-library'
+  'border-ink/20 text-ink/70 hover:border-accent hover:text-accent'
 
 // Groupe exclusif (Format, Reliure) : un livre n'a physiquement qu'une seule
 // valeur à la fois sur cet axe, donc un sélecteur segmenté (pastilles
@@ -25,9 +25,9 @@ function SegmentedGroup({ group, value, onToggle }) {
               type="button"
               onClick={() => onToggle(type)}
               aria-pressed={active}
-              className={`px-3 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-library focus-visible:ring-inset ${
+              className={`px-3 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${
                 i > 0 ? 'border-l border-ink/10' : ''
-              } ${active ? 'bg-library-fill text-white font-medium' : 'text-ink/70 hover:bg-paper'}`}
+              } ${active ? 'bg-accent text-on-accent font-medium' : 'text-ink/70 hover:bg-ink/5'}`}
             >
               {type}
             </button>
@@ -118,7 +118,7 @@ export default function EditionCheckboxes({ value = [], onChange }) {
           onClick={toggleCustom}
           aria-pressed={hasCustom}
           className={`${chipClass} shrink-0 ${
-            hasCustom ? chipActiveClass : 'border-dashed border-ink/30 text-ink/70 hover:border-library hover:text-library'
+            hasCustom ? chipActiveClass : 'border-dashed border-ink/30 text-ink/70 hover:border-accent hover:text-accent'
           }`}
         >
           + Autre
@@ -129,7 +129,7 @@ export default function EditionCheckboxes({ value = [], onChange }) {
             value={customValue}
             onChange={(e) => setCustomText(e.target.value)}
             placeholder="Préciser…"
-            className="flex-1 rounded-sm border border-ink/20 bg-surface px-2 py-1 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+            className="flex-1 rounded-sm border border-ink/20 bg-surface px-2 py-1 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
         )}
       </div>

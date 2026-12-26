@@ -112,7 +112,7 @@ export default function Stats() {
 
   const typeSegments = useMemo(() => {
     const colorByType = {
-      book: 'text-library',
+      book: 'text-accent',
       bd: 'text-brass',
       comics: 'text-wishlist',
       manga: 'text-reading',
@@ -238,7 +238,7 @@ export default function Stats() {
                     <Link
                       key={type}
                       to={`/books/${book.id}`}
-                      className="flex gap-4 items-center hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+                      className="flex gap-4 items-center hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                     >
                       <div className="w-14 aspect-[2/3] rounded-sm overflow-hidden border border-ink/10 bg-paper shrink-0">
                         {book.cover_url ? (
@@ -290,7 +290,7 @@ export default function Stats() {
                   value={period}
                   onChange={(e) => setPeriod(e.target.value)}
                   aria-label="Période"
-                  className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                  className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {Object.entries(PERIOD_OPTIONS).map(([key, label]) => (
                     <option key={key} value={key}>
@@ -305,14 +305,14 @@ export default function Stats() {
                       value={customFrom}
                       onChange={(e) => setCustomFrom(e.target.value)}
                       aria-label="Du"
-                      className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                      className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     />
                     <input
                       type="date"
                       value={customTo}
                       onChange={(e) => setCustomTo(e.target.value)}
                       aria-label="Au"
-                      className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                      className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     />
                   </>
                 )}
@@ -404,7 +404,7 @@ export default function Stats() {
                           key={book.id}
                           to={`/books/${book.id}`}
                           title={book.title}
-                          className="relative w-12 aspect-[2/3] rounded-sm overflow-hidden border border-ink/10 bg-paper shrink-0 transition-transform duration-150 hover:scale-150 hover:z-10 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-library focus-visible:scale-150 focus-visible:z-10"
+                          className="relative w-12 aspect-[2/3] rounded-sm overflow-hidden border border-ink/10 bg-paper shrink-0 transition-transform duration-150 hover:scale-150 hover:z-10 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:scale-150 focus-visible:z-10"
                         >
                           {/* Mosaïque décorative et compacte : ici on veut
                               que chaque case soit pleine, donc
@@ -495,7 +495,7 @@ export default function Stats() {
                       <CountBar
                         count={entry.count}
                         max={maxTagCount}
-                        colorClass="bg-library"
+                        colorClass="bg-accent"
                       />
                       {isMine && (
                         <button

@@ -101,7 +101,7 @@ function TomeChips({ slots, currentId, onSelect }) {
             onClick={() => onSelect(slot)}
             aria-current={active ? 'true' : undefined}
             title={`${label} (${STATUS_LABELS[slot.status] ?? slot.status})`}
-            className={`shrink-0 h-6 flex items-center justify-center rounded-full border text-[10px] font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-library disabled:cursor-default ${
+            className={`shrink-0 h-6 flex items-center justify-center rounded-full border text-[10px] font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default ${
               offSeries ? 'min-w-6 px-1.5' : 'w-6'
             } ${
               active
@@ -322,7 +322,7 @@ export default function BookDetail() {
           <button
             type="button"
             onClick={goBack}
-            className="text-sm text-library underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+            className="text-sm text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
           >
             ← Retour à la collection
           </button>
@@ -372,7 +372,7 @@ export default function BookDetail() {
             <button
               type="button"
               onClick={() => navigate(`/books/${id}/edit`)}
-              className={`shrink-0 rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
             >
               Modifier
             </button>
@@ -396,7 +396,7 @@ export default function BookDetail() {
             <button
               type="button"
               onClick={() => navigate(`/books/${id}/edit`)}
-              className="block w-full text-left rounded-sm border border-dashed border-brass/50 bg-brass/5 px-3 py-2 text-sm text-ink/70 hover:border-brass hover:bg-brass/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+              className="block w-full text-left rounded-sm border border-dashed border-brass/50 bg-brass/5 px-3 py-2 text-sm text-ink/70 hover:border-brass hover:bg-brass/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <span className="font-medium text-brass">
                 {missingFields.length} champ{missingFields.length > 1 ? 's' : ''} à
@@ -420,7 +420,7 @@ export default function BookDetail() {
                   type="button"
                   onClick={() => setCoverExpanded(true)}
                   aria-label="Agrandir la couverture"
-                  className="w-full h-full block focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                  className="w-full h-full block focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <img
                     src={book.cover_url}
@@ -471,7 +471,7 @@ export default function BookDetail() {
                         onClick={() => goToSibling(prevSibling, 'back')}
                         disabled={!prevSibling}
                         aria-label="Tome précédent"
-                        className="shrink-0 text-sm text-library hover:text-library/80 disabled:text-ink/20 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+                        className="shrink-0 text-sm text-accent hover:text-accent/80 disabled:text-ink/20 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                       >
                         ‹
                       </button>
@@ -485,7 +485,7 @@ export default function BookDetail() {
                         onClick={() => goToSibling(nextSibling, 'forward')}
                         disabled={!nextSibling}
                         aria-label="Tome suivant"
-                        className="shrink-0 text-sm text-library hover:text-library/80 disabled:text-ink/20 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+                        className="shrink-0 text-sm text-accent hover:text-accent/80 disabled:text-ink/20 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                       >
                         ›
                       </button>
@@ -586,7 +586,7 @@ export default function BookDetail() {
                     onChange={(e) => handleStatusChange(e.target.value)}
                     disabled={statusSaving}
                     aria-label="Changer le statut"
-                    className={`font-mono text-xs uppercase rounded-full px-2 py-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-library disabled:opacity-60 ${STATUS_BADGE_CLASS[book.status] ?? 'bg-ink/10 text-ink/70'}`}
+                    className={`font-mono text-xs uppercase rounded-full px-2 py-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-accent disabled:opacity-60 ${STATUS_BADGE_CLASS[book.status] ?? 'bg-ink/10 text-ink/70'}`}
                   >
                     {Object.entries(STATUS_LABELS).map(([value, label]) => (
                       <option key={value} value={value}>
@@ -635,7 +635,7 @@ export default function BookDetail() {
                   {book.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="bg-library-fill text-white text-xs px-2 py-0.5 rounded-full"
+                      className="bg-accent text-on-accent text-xs px-2 py-0.5 rounded-full"
                     >
                       {tag}
                     </span>

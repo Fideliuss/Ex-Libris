@@ -309,7 +309,7 @@ export default function BookForm() {
             {missingFields.join(', ')}
           </p>
         ) : (
-          <p className="mb-4 rounded-sm border border-library/30 bg-library/5 px-3 py-2 text-sm text-library">
+          <p className="mb-4 rounded-sm border border-accent/30 bg-accent/5 px-3 py-2 text-sm text-accent">
             ✓ Fiche complète
           </p>
         )}
@@ -338,14 +338,14 @@ export default function BookForm() {
                 type="button"
                 onClick={() => handleLookup()}
                 disabled={lookupLoading}
-                className={`flex-1 rounded-sm px-3 py-2 text-sm font-medium ${primaryButtonClass}`}
+                className={`flex-1 rounded-full px-3 py-2 text-sm font-medium ${primaryButtonClass}`}
               >
                 {lookupLoading ? 'Recherche…' : 'Chercher'}
               </button>
               <button
                 type="button"
                 onClick={() => setScannerOpen(true)}
-                className={`flex-1 rounded-sm px-3 py-2 text-sm font-medium ${secondaryButtonClass}`}
+                className={`flex-1 rounded-full px-3 py-2 text-sm font-medium ${secondaryButtonClass}`}
               >
                 Scanner
               </button>
@@ -357,7 +357,7 @@ export default function BookForm() {
                   lookupMessage.type === 'error'
                     ? 'text-stamp'
                     : lookupMessage.type === 'success'
-                      ? 'text-library'
+                      ? 'text-accent'
                       : 'text-ink/70'
                 }`}
               >
@@ -496,7 +496,7 @@ export default function BookForm() {
                     checked={offSeriesChecked}
                     disabled={!hasSeries}
                     onChange={(e) => set('is_off_series', e.target.checked)}
-                    className="h-4 w-4 shrink-0 accent-library"
+                    className="h-4 w-4 shrink-0 accent-accent"
                   />
                   Hors-série
                 </label>
@@ -654,7 +654,7 @@ export default function BookForm() {
             <button
               type="submit"
               disabled={saving}
-              className={`flex-1 rounded-sm py-2 text-sm ${primaryButtonClass}`}
+              className={`flex-1 rounded-full py-2 text-sm ${primaryButtonClass}`}
             >
               {saving ? 'Enregistrement…' : isEdit ? 'Enregistrer' : 'Ajouter'}
             </button>
@@ -663,7 +663,7 @@ export default function BookForm() {
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
-                className={`rounded-sm px-4 py-2 text-sm ${dangerOutlineButtonClass}`}
+                className={`rounded-full px-4 py-2 text-sm ${dangerOutlineButtonClass}`}
               >
                 Supprimer
               </button>
@@ -695,7 +695,7 @@ export default function BookForm() {
         form="book-form"
         disabled={saving}
         aria-label={saving ? 'Enregistrement…' : isEdit ? 'Enregistrer' : 'Ajouter'}
-        className="lg:hidden fixed bottom-6 right-6 flex items-center justify-center w-14 h-14 rounded-full bg-library-fill text-white shadow-lg hover:bg-library-fill/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-library disabled:opacity-60"
+        className="lg:hidden fixed bottom-6 right-6 flex items-center justify-center w-14 h-14 rounded-full bg-accent text-on-accent shadow-lg hover:bg-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent disabled:opacity-60"
       >
         {saving ? (
           <span className="text-xs font-mono" aria-hidden="true">

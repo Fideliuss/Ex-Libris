@@ -17,7 +17,7 @@ export default function UpdatePrompt() {
     <Modal
       label="Nouvelle version disponible"
       onClose={dismiss}
-      className="w-full max-w-sm bg-card border-t-4 border-dashed border-library rounded-sm shadow-xl p-7 text-center"
+      className="w-full max-w-sm bg-card border-t-4 border-dashed border-accent rounded-sm shadow-xl p-7 text-center"
     >
       <p className="font-serif text-lg font-semibold mb-4">Nouvelle version disponible</p>
       <dl className="text-sm text-ink/70 space-y-1 mb-6">
@@ -33,7 +33,7 @@ export default function UpdatePrompt() {
       <button
         type="button"
         onClick={reload}
-        className={`w-full rounded-sm px-4 py-2.5 text-sm ${primaryButtonClass}`}
+        className={`w-full rounded-full px-4 py-2.5 text-sm ${primaryButtonClass}`}
       >
         Recharger
       </button>

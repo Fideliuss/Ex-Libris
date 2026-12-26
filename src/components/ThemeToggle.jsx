@@ -21,9 +21,9 @@ export default function ThemeToggle() {
           type="button"
           onClick={() => setTheme(value)}
           aria-pressed={theme === value}
-          className={`px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
+          className={`px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             theme === value
-              ? 'bg-library-fill text-white'
+              ? 'bg-accent text-on-accent'
               : 'text-ink/70 hover:text-ink'
           }`}
         >

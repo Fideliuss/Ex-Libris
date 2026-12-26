@@ -87,7 +87,7 @@ export default function GoalHistorySection({ isMine, books, readingGoals }) {
                           value={draft}
                           onChange={(e) => setDraft(e.target.value)}
                           autoFocus
-                          className="w-20 rounded-sm border border-ink/20 bg-surface px-2 py-0.5 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                          className="w-20 rounded-sm border border-ink/20 bg-surface px-2 py-0.5 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         />
                         <button
                           type="button"
@@ -115,7 +115,7 @@ export default function GoalHistorySection({ isMine, books, readingGoals }) {
                   {row.goal != null && (
                     <div className="h-2 w-full bg-ink/10 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-library rounded-full"
+                        className="h-full bg-accent rounded-full"
                         style={{ width: `${pct}%` }}
                       />
                     </div>

@@ -60,7 +60,7 @@ function SecuritySection() {
         <h3 className="text-sm font-medium mb-2">Mot de passe</h3>
         <Link
           to="/reset-password"
-          className={`inline-block rounded-sm px-4 py-2 text-sm ${secondaryButtonClass}`}
+          className={`inline-block rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
         >
           Changer de mot de passe
         </Link>
@@ -70,7 +70,7 @@ function SecuritySection() {
         <button
           type="button"
           onClick={replay}
-          className={`rounded-sm px-4 py-2 text-sm ${secondaryButtonClass}`}
+          className={`rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
         >
           Revoir le tutoriel
         </button>
@@ -80,7 +80,7 @@ function SecuritySection() {
         <button
           type="button"
           onClick={() => setShowChangelog(true)}
-          className={`rounded-sm px-4 py-2 text-sm ${secondaryButtonClass}`}
+          className={`rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
         >
           Voir les nouveautés
         </button>
@@ -91,7 +91,7 @@ function SecuritySection() {
           href={BUG_REPORT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-block rounded-sm px-4 py-2 text-sm ${secondaryButtonClass}`}
+          className={`inline-block rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
         >
           Signaler un problème
         </a>
@@ -132,13 +132,13 @@ export default function Account() {
             ← Retour à la collection
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-library-fill text-white font-mono text-sm flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full bg-accent text-on-accent font-mono text-sm flex items-center justify-center shrink-0">
               {user?.email?.[0]?.toUpperCase() ?? '?'}
             </div>
             <button
               type="button"
               onClick={handleSignOut}
-              className="rounded-sm border border-ink/20 px-3 py-1.5 text-sm text-ink/70 hover:border-stamp hover:text-stamp focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+              className="rounded-sm border border-ink/20 px-3 py-1.5 text-sm text-ink/70 hover:border-stamp hover:text-stamp focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Se déconnecter
             </button>
@@ -162,9 +162,9 @@ export default function Account() {
                   role="tab"
                   aria-selected={tab === t.key}
                   onClick={() => setTab(t.key)}
-                  className={`shrink-0 text-left rounded-sm px-3 py-2 text-sm whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
+                  className={`shrink-0 text-left rounded-sm px-3 py-2 text-sm whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     tab === t.key
-                      ? 'bg-library-fill text-white'
+                      ? 'bg-accent text-on-accent'
                       : 'text-ink/70 hover:bg-card'
                   }`}
                 >

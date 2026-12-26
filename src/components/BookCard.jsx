@@ -27,7 +27,7 @@ function BookCard({
           aria-hidden="true"
           className={`absolute top-2 left-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold ${
             selected
-              ? 'bg-library-fill border-library text-white'
+              ? 'bg-accent border-accent text-on-accent'
               : 'bg-card/90 border-ink/30 text-transparent'
           }`}
         >
@@ -44,7 +44,7 @@ function BookCard({
             e.stopPropagation()
             onStartSelection(book.id)
           }}
-          className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full border-2 border-ink/30 bg-card/90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+          className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full border-2 border-ink/30 bg-card/90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
       )}
 
@@ -53,7 +53,7 @@ function BookCard({
   )
 
   const baseClass =
-    'group relative block w-full text-left bg-card border-t-4 border-dashed rounded-sm shadow-sm overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-library'
+    'group relative block w-full text-left bg-card border-t-4 border-dashed rounded-sm shadow-sm overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
   const statusBorderClass = STATUS_BORDER_CLASS[book.status]
 
@@ -64,7 +64,7 @@ function BookCard({
         onClick={() => onToggleSelect(book.id)}
         aria-pressed={selected}
         className={`${baseClass} hover:shadow-md transition-shadow ${
-          selected ? 'border-library' : statusBorderClass
+          selected ? 'border-accent' : statusBorderClass
         }`}
       >
         {content}

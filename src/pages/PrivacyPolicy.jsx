@@ -124,7 +124,7 @@ export default function PrivacyPolicy() {
               href="https://www.cnil.fr/fr/plaintes"
               target="_blank"
               rel="noreferrer"
-              className="text-library underline underline-offset-2 hover:text-library/80"
+              className="text-accent underline underline-offset-2 hover:text-accent/80"
             >
               cnil.fr/fr/plaintes
             </a>

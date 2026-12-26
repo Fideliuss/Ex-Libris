@@ -32,7 +32,7 @@ export default function ObjectiveCard({ isMine, score, breakdown, readingGoals }
   const pct = goal ? Math.min(100, Math.round((score / goal) * 100)) : 0
 
   return (
-    <section className="bg-card border-t-4 border-dashed border-library rounded-sm shadow-sm p-6">
+    <section className="bg-card border-t-4 border-dashed border-accent rounded-sm shadow-sm p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="font-serif text-lg">Objectif de lecture {year}</h2>
         {isMine && !editing && goal != null && (
@@ -61,7 +61,7 @@ export default function ObjectiveCard({ isMine, score, breakdown, readingGoals }
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             autoFocus
-            className="w-24 rounded-sm border border-ink/20 bg-surface px-2 py-1 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+            className="w-24 rounded-sm border border-ink/20 bg-surface px-2 py-1 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
           <button
             type="button"
@@ -81,13 +81,13 @@ export default function ObjectiveCard({ isMine, score, breakdown, readingGoals }
         </div>
       ) : (
         <>
-          <p className="font-mono text-3xl font-semibold text-library">
+          <p className="font-mono text-3xl font-semibold text-accent">
             {formatScore(score)}
             <span className="text-lg text-ink/70 font-normal"> / {goal}</span>
           </p>
           <div className="h-3 w-full rounded-full bg-ink/5 overflow-hidden mt-3">
             <div
-              className="h-full bg-library rounded-full"
+              className="h-full bg-accent rounded-full"
               style={{ width: `${pct}%` }}
             />
           </div>

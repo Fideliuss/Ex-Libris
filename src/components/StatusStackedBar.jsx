@@ -1,5 +1,5 @@
 // Barre empilée générique : `segments` est une liste de
-// { key, label, value, colorClass } (colorClass fixe le fond, ex: "bg-library").
+// { key, label, value, colorClass } (colorClass fixe le fond, ex: "bg-accent").
 export default function StatusStackedBar({ segments }) {
   const total = segments.reduce((sum, s) => sum + s.value, 0)
 

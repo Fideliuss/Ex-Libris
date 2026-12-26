@@ -93,7 +93,7 @@ export default function ImportPanel() {
             les livres déjà présents ne sont jamais dupliqués.
           </p>
           <div className="flex flex-wrap gap-3">
-            <label className="inline-block cursor-pointer rounded-sm bg-library-fill text-white font-medium px-4 py-2 text-sm hover:bg-library-fill/90 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-library">
+            <label className="inline-block cursor-pointer rounded-sm bg-accent text-on-accent font-medium px-4 py-2 text-sm hover:bg-accent/90 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-accent">
               Fichier CSV (Libib)
               <input
                 type="file"
@@ -102,7 +102,7 @@ export default function ImportPanel() {
                 onChange={(e) => handleFileChange('libib', e)}
               />
             </label>
-            <label className="inline-block cursor-pointer rounded-sm border border-ink/20 px-4 py-2 text-sm text-ink/70 hover:border-library hover:text-library focus-within:outline-none focus-within:ring-2 focus-within:ring-library">
+            <label className="inline-block cursor-pointer rounded-sm border border-ink/20 px-4 py-2 text-sm text-ink/70 hover:border-accent hover:text-accent focus-within:outline-none focus-within:ring-2 focus-within:ring-accent">
               Fichier Excel (My Library)
               <input
                 type="file"
@@ -160,7 +160,7 @@ export default function ImportPanel() {
             <button
               type="button"
               onClick={handleImport}
-              className={`rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}
+              className={`rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
             >
               Continuer
             </button>
@@ -183,7 +183,7 @@ export default function ImportPanel() {
 
       {step === 'done' && (
         <>
-          <div className="text-sm text-library space-y-1">
+          <div className="text-sm text-accent space-y-1">
             {importedCount > 0 && (
               <p>
                 <span className="font-mono">{importedCount}</span> livre
@@ -200,7 +200,7 @@ export default function ImportPanel() {
           </div>
           <Link
             to="/"
-            className={`inline-block rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}
+            className={`inline-block rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
           >
             Voir ma collection
           </Link>

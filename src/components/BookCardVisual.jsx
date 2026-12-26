@@ -57,7 +57,7 @@ export default function BookCardVisual({ book }) {
           />
         )}
         {book.type !== 'book' && (
-          <span className="absolute bottom-2 left-2 bg-library-fill text-white font-mono text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-sm">
+          <span className="absolute bottom-2 left-2 bg-accent text-on-accent font-mono text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-sm">
             {BOOK_TYPES[book.type]}
           </span>
         )}
@@ -110,7 +110,7 @@ export default function BookCardVisual({ book }) {
             {book.tags.map((tag) => (
               <span
                 key={tag}
-                className="bg-library-fill text-white text-xs px-2 py-0.5 rounded-full"
+                className="bg-accent text-on-accent text-xs px-2 py-0.5 rounded-full"
               >
                 {tag}
               </span>

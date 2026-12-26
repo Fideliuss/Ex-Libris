@@ -98,7 +98,7 @@ export default function PersonalInfoSection({ user }) {
       <button
         type="submit"
         disabled={saving}
-        className={`rounded-sm px-4 py-2 text-sm ${secondaryButtonClass}`}
+        className={`rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
       >
         {saving ? 'Enregistrement…' : saved ? 'Enregistré ✓' : 'Enregistrer'}
       </button>

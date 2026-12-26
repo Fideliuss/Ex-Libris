@@ -106,7 +106,7 @@ function StepContent({ step, firstName }) {
             978-2-07-036822-8
           </div>
           <div className="flex gap-2">
-            <div className="flex-1 bg-library-fill text-white rounded-sm py-2 text-xs font-medium text-center">
+            <div className="flex-1 bg-accent text-on-accent rounded-sm py-2 text-xs font-medium text-center">
               Chercher
             </div>
             <div className="flex-1 border border-ink/20 text-ink/70 rounded-sm py-2 text-xs font-medium text-center">
@@ -155,16 +155,16 @@ function StepContent({ step, firstName }) {
               Tomes possédés
             </p>
             <div className="flex gap-1.5">
-              <span className="w-5 h-5 rounded-full border border-library/40 text-library flex items-center justify-center font-mono text-[9px]">
+              <span className="w-5 h-5 rounded-full border border-accent/40 text-accent flex items-center justify-center font-mono text-[9px]">
                 1
               </span>
-              <span className="w-5 h-5 rounded-full bg-library-fill text-white flex items-center justify-center font-mono text-[9px]">
+              <span className="w-5 h-5 rounded-full bg-accent text-on-accent flex items-center justify-center font-mono text-[9px]">
                 2
               </span>
               <span className="w-5 h-5 rounded-full border border-dashed border-ink/25 text-ink/40 flex items-center justify-center font-mono text-[9px]">
                 3
               </span>
-              <span className="w-5 h-5 rounded-full border border-library/40 text-library flex items-center justify-center font-mono text-[9px]">
+              <span className="w-5 h-5 rounded-full border border-accent/40 text-accent flex items-center justify-center font-mono text-[9px]">
                 4
               </span>
             </div>
@@ -210,7 +210,7 @@ function StepContent({ step, firstName }) {
       <div className="flex gap-3">
         <div className="flex-1 border border-ink/10 rounded-sm p-3.5 bg-surface flex flex-col items-center gap-2">
           <div className="flex">
-            <div className="w-7 h-7 rounded-full bg-library-fill text-white flex items-center justify-center font-mono text-xs border-2 border-card">
+            <div className="w-7 h-7 rounded-full bg-accent text-on-accent flex items-center justify-center font-mono text-xs border-2 border-card">
               B
             </div>
             <div className="w-7 h-7 rounded-full bg-brass-fill text-white flex items-center justify-center font-mono text-xs border-2 border-card -ml-2">
@@ -229,7 +229,7 @@ function StepContent({ step, firstName }) {
             strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-library-fill"
+            className="text-accent"
           >
             <path d="M4 20V10" />
             <path d="M12 20V4" />
@@ -342,7 +342,7 @@ export default function OnboardingModal({ step, onStepChange, onSkip, onFinish, 
         <button
           type="button"
           onClick={() => requestClose(onSkip)}
-          className="absolute top-4 right-4 text-sm text-ink/50 hover:text-ink underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm p-1"
+          className="absolute top-4 right-4 text-sm text-ink/50 hover:text-ink underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm p-1"
         >
           Passer
         </button>
@@ -359,10 +359,10 @@ export default function OnboardingModal({ step, onStepChange, onSkip, onFinish, 
               role="tab"
               aria-selected={step === i}
               onClick={() => onStepChange(i)}
-              className={`w-[22px] h-[22px] rounded-full flex items-center justify-center font-mono text-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
+              className={`w-[22px] h-[22px] rounded-full flex items-center justify-center font-mono text-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 step === i
-                  ? 'bg-library-fill text-white'
-                  : 'border border-library/40 text-library hover:bg-library/10'
+                  ? 'bg-accent text-on-accent'
+                  : 'border border-accent/40 text-accent hover:bg-accent/10'
               }`}
             >
               {i + 1}
@@ -382,14 +382,14 @@ export default function OnboardingModal({ step, onStepChange, onSkip, onFinish, 
             type="button"
             onClick={() => onStepChange(step - 1)}
             disabled={step === 0}
-            className="text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm py-2 disabled:invisible"
+            className="text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm py-2 disabled:invisible"
           >
             Précédent
           </button>
           <button
             type="button"
             onClick={isLast ? () => requestClose(onFinish) : () => onStepChange(step + 1)}
-            className={`rounded-sm px-5 py-2.5 text-sm ${primaryButtonClass}`}
+            className={`rounded-full px-5 py-2.5 text-sm ${primaryButtonClass}`}
           >
             {isLast ? 'Commencer' : 'Suivant'}
           </button>
