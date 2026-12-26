@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { useSignOut } from '../hooks/useSignOut'
 import { useAuth } from '../hooks/useAuth'
 import { useTutorial } from '../hooks/useTutorial'
-import { useGoBack } from '../lib/navigation'
 import { useEdgeFade } from '../hooks/useEdgeFade'
 import { markChangelogSeen } from '../lib/profile'
 import { LATEST_CHANGELOG_ID, WHATS_NEW } from '../lib/whatsNew'
@@ -14,7 +13,7 @@ import DeleteAccountSection from '../components/DeleteAccountSection'
 import PersonalInfoSection from '../components/PersonalInfoSection'
 import ChangelogModal from '../components/ChangelogModal'
 import { APP_VERSION_LABEL } from '../lib/appVersion'
-import { secondaryButtonClass, backLinkClass, cardClass } from '../lib/ui'
+import { secondaryButtonClass, cardClass } from '../lib/ui'
 
 // Le formulaire d'issue est prérempli avec la version en ligne : sans elle, un
 // bug rapporté ne dit pas sur quelle build il a été vu.
@@ -105,7 +104,6 @@ function SecuritySection() {
 
 export default function Account() {
   const { user } = useAuth()
-  const goBack = useGoBack('/')
   const handleSignOut = useSignOut()
   const [tab, setTab] = useState('info')
   const navRef = useRef(null)
@@ -121,31 +119,18 @@ export default function Account() {
   const activeTab = tabs.find((t) => t.key === tab) ?? tabs[0]
 
   return (
-    <div className="min-h-svh p-6">
+    <div className="p-6">
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between gap-4 mb-6">
+          <h1 className="font-serif text-2xl font-semibold">Mon compte</h1>
           <button
             type="button"
-            onClick={goBack}
-            className={backLinkClass}
+            onClick={handleSignOut}
+            className="rounded-full border border-ink/20 px-3 py-1.5 text-sm text-ink/70 hover:border-stamp hover:text-stamp focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            ← Retour à la collection
+            Se déconnecter
           </button>
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-accent text-on-accent font-mono text-sm flex items-center justify-center shrink-0">
-              {user?.email?.[0]?.toUpperCase() ?? '?'}
-            </div>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="rounded-sm border border-ink/20 px-3 py-1.5 text-sm text-ink/70 hover:border-stamp hover:text-stamp focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              Se déconnecter
-            </button>
-          </div>
         </div>
-
-        <h1 className="font-serif text-2xl font-semibold mb-6">Mon compte</h1>
 
         <div className="flex flex-col lg:flex-row gap-6">
           <div className="relative lg:contents">

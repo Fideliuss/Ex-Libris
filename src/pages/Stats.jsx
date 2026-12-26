@@ -56,7 +56,7 @@ const STATS_TABS = [
 ]
 
 export default function Stats() {
-  const { members, ownerId, isMine, books, loading, error, refresh, setOwnerId } =
+  const { members, ownerId, isMine, books, loading, error, refresh } =
     useHouseholdBooks()
   const viewedUserId = ownerId
   const readingGoals = useReadingGoals(viewedUserId)
@@ -168,9 +168,6 @@ export default function Stats() {
   return (
     <HouseholdPage
       title="Statistiques"
-      members={members}
-      ownerId={ownerId}
-      onSelectOwner={setOwnerId}
       loading={loading}
       error={error}
       emptyMessage={

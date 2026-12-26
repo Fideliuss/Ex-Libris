@@ -10,7 +10,7 @@ const NO_CLAIMS = new Map()
 
 export default function Achievements() {
   const { user } = useAuth()
-  const { members, ownerId, setOwnerId, isMine, books, loading, error } = useHouseholdBooks()
+  const { members, ownerId, isMine, books, loading, error } = useHouseholdBooks()
   const { profile } = useProfile()
   const myFirstName = profile?.first_name ?? null
   // Les réclamations sont gardées avec le propriétaire dont elles viennent :
@@ -67,9 +67,6 @@ export default function Achievements() {
   return (
     <HouseholdPage
       title="Succès"
-      members={members}
-      ownerId={ownerId}
-      onSelectOwner={setOwnerId}
       loading={loading || claimsLoading}
       error={error}
       emptyMessage={

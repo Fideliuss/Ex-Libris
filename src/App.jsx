@@ -6,6 +6,7 @@ import { LibraryDataProvider } from './context/LibraryDataProvider'
 import { TutorialProvider } from './context/TutorialProvider'
 import { ChangelogProvider } from './context/ChangelogProvider'
 import { HouseholdViewProvider } from './context/HouseholdViewProvider'
+import AppShell from './components/AppShell'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoadingScreen from './components/LoadingScreen'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -39,18 +40,20 @@ function App() {
                 <ErrorBoundary>
                   <Suspense fallback={<LoadingScreen />}>
                     <Routes>
-                      <Route path="/" element={<Home />} />
                       <Route path="/login" element={<Login />} />
                       <Route path="/reset-password" element={<ResetPassword />} />
                       <Route path="/mentions-legales" element={<LegalNotice />} />
                       <Route path="/confidentialite" element={<PrivacyPolicy />} />
-                      <Route element={<ProtectedRoute />}>
-                        <Route path="/account" element={<Account />} />
-                        <Route path="/books/new" element={<BookForm />} />
-                        <Route path="/books/:id" element={<BookDetail />} />
-                        <Route path="/books/:id/edit" element={<BookForm />} />
-                        <Route path="/stats" element={<Stats />} />
-                        <Route path="/succes" element={<Achievements />} />
+                      <Route element={<AppShell />}>
+                        <Route path="/" element={<Home />} />
+                        <Route element={<ProtectedRoute />}>
+                          <Route path="/account" element={<Account />} />
+                          <Route path="/books/new" element={<BookForm />} />
+                          <Route path="/books/:id" element={<BookDetail />} />
+                          <Route path="/books/:id/edit" element={<BookForm />} />
+                          <Route path="/stats" element={<Stats />} />
+                          <Route path="/succes" element={<Achievements />} />
+                        </Route>
                       </Route>
                     </Routes>
                   </Suspense>

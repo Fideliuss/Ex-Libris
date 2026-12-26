@@ -9,8 +9,8 @@ function labelFor(member, currentUserId) {
 // Bascule "Mon Ex Libris / celui d'un membre du foyer" en un seul badge
 // déroulant, plutôt que des pastilles côte à côte (ancien HouseholdTabs,
 // retiré : ne passait pas bien à l'échelle avec beaucoup de membres).
-// Utilisé uniformément sur Collection/Stats/Succès. members inclut le
-// membre courant.
+// Placé dans la barre du haut, à droite : la liste s'aligne donc sur son bord
+// droit. members inclut le membre courant.
 export default function HouseholdSwitchBadge({ members, selectedId, onSelect, currentUserId }) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
@@ -53,7 +53,7 @@ export default function HouseholdSwitchBadge({ members, selectedId, onSelect, cu
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 top-full mt-1 w-52 max-h-64 overflow-y-auto rounded-sm border border-ink/10 bg-card shadow-sm py-1 z-30"
+          className="absolute right-0 top-full mt-1 w-52 max-h-64 overflow-y-auto rounded-sm border border-ink/10 bg-card shadow-sm py-1 z-30"
         >
           {members.map((m) => (
             <button

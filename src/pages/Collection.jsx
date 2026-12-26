@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCollectionFilters } from '../hooks/useCollectionFilters'
-import { useSignOut } from '../hooks/useSignOut'
 import { useAuth } from '../hooks/useAuth'
 import { bulkDeleteBooks, bulkSetField, bulkUpdateBooks } from '../lib/books'
 import { isBookIncomplete } from '../lib/bookCompleteness'
@@ -14,8 +13,6 @@ import { describeError } from '../lib/errors'
 import BookCard from '../components/BookCard'
 import CollectionFilters from '../components/CollectionFilters'
 import BulkActionBar from '../components/BulkActionBar'
-import HouseholdSwitchBadge from '../components/HouseholdSwitchBadge'
-import TabBar from '../components/TabBar'
 import LoadingScreen from '../components/LoadingScreen'
 import EmptyState from '../components/EmptyState'
 import AlphabetIndex from '../components/AlphabetIndex'
@@ -39,11 +36,9 @@ const SCROLL_KEY = 'exlibris:collectionScroll'
 
 export default function Collection() {
   const { user } = useAuth()
-  const { members, ownerId, isMine, books, loading, error, refresh, setOwnerId } =
-    useHouseholdBooks()
+  const { members, ownerId, isMine, books, loading, error, refresh } = useHouseholdBooks()
   const selectedMember = members.find((m) => m.userId === ownerId)
   const selectedLabel = selectedMember?.displayName ?? selectedMember?.email
-  const handleSignOut = useSignOut()
 
   const {
     filters,
@@ -57,20 +52,24 @@ export default function Collection() {
     direction,
     toggleDirection,
     collectionTab,
-    setCollectionTab: setTab,
+    setCollectionTab,
   } = useCollectionFilters(user?.id)
   const { search, selectedTags, publisher, author, collection, edition, series, universe, type, status } =
     filters
-
-  function setCollectionTab(next) {
-    setTab(next)
-    exitSelectionMode()
-  }
 
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [bulkWorking, setBulkWorking] = useState(false)
   const [bulkError, setBulkError] = useState(null)
+
+  // Changer d'onglet ou de bibliothèque (depuis la barre du haut) abandonne la
+  // sélection en cours : elle porte sur des livres qui ne sont plus affichés.
+  const viewKey = `${ownerId}:${collectionTab}`
+  const [selectionView, setSelectionView] = useState(viewKey)
+  if (selectionView !== viewKey) {
+    setSelectionView(viewKey)
+    exitSelectionMode()
+  }
 
   // Retrouve la position de scroll en revenant d'une fiche livre, plutôt que
   // de repartir en haut de la page à chaque retour. Sauvegardée en continu
@@ -263,12 +262,6 @@ export default function Collection() {
     return otherPool.filter((b) => bookMatchesFilters(b, filters, null)).length
   }, [collectionTab, filteredBooks, wishlistBooks, collectionBooks, filters])
 
-  function switchView(memberId) {
-    setOwnerId(memberId)
-    resetFilters()
-    exitSelectionMode()
-  }
-
   // Références stables : BookCard est mémoïsé, des callbacks recréés à chaque
   // render annuleraient ce gain (cocher une carte re-rendrait toute la grille).
   const handleStartSelection = useCallback((id) => {
@@ -364,109 +357,8 @@ export default function Collection() {
   }
 
   return (
-    <div className={`min-h-svh ${selectionMode ? 'pb-40' : 'pb-24'}`}>
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between max-w-5xl mx-auto p-6 gap-4">
-        <Link
-          to="/"
-          className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
-        >
-          <img src="/favicon.svg" alt="" className="w-7 h-7" />
-          <span className="font-serif text-xl font-semibold">Ex Libris</span>
-        </Link>
-        <div className="flex items-start gap-2 w-full sm:w-auto">
-          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-            {members.length > 1 && (
-              <HouseholdSwitchBadge
-                members={members}
-                selectedId={ownerId}
-                onSelect={switchView}
-                currentUserId={user.id}
-              />
-            )}
-            <Link
-              to="/stats"
-              className={`rounded-full px-3 py-2 text-sm ${secondaryButtonClass}`}
-            >
-              Statistiques
-            </Link>
-            <Link
-              to="/succes"
-              className={`rounded-full px-3 py-2 text-sm ${secondaryButtonClass}`}
-            >
-              Succès
-            </Link>
-          </div>
-          <div className="relative group shrink-0">
-            <Link
-              to="/account"
-              title={user?.email}
-              aria-label="Mon compte"
-              className="w-9 h-9 rounded-full bg-accent text-on-accent font-mono text-sm flex items-center justify-center hover:bg-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-            >
-              {user?.email?.[0]?.toUpperCase() ?? '?'}
-            </Link>
-            <div className="absolute right-0 top-full pt-1 w-40 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity z-30">
-              <div className="rounded-sm border border-ink/10 bg-card shadow-sm py-1">
-                <Link
-                  to="/account"
-                  className="block px-3 py-2 text-sm text-ink/70 hover:bg-ink/5 hover:text-ink focus:outline-none focus-visible:bg-ink/5"
-                >
-                  Mon compte
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="block w-full text-left px-3 py-2 text-sm text-ink/70 hover:bg-ink/5 hover:text-stamp focus:outline-none focus-visible:bg-ink/5"
-                >
-                  Déconnexion
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main key={ownerId} className="max-w-5xl mx-auto px-6 fade-in">
-        {!loading && !error && books.length > 0 && (
-          <div className="flex items-start justify-between gap-3">
-            <TabBar
-              tabs={[
-                { key: 'collection', label: 'Collection' },
-                {
-                  key: 'wishlist',
-                  label:
-                    wishlistBooks.length > 0
-                      ? `Wishlist (${wishlistBooks.length})`
-                      : 'Wishlist',
-                },
-                {
-                  key: 'todo',
-                  label:
-                    incompleteBooks.length > 0
-                      ? `À compléter (${incompleteBooks.length})`
-                      : 'À compléter',
-                  title:
-                    'Livres sans couverture, auteur, éditeur, pages ou résumé',
-                },
-              ]}
-              active={collectionTab}
-              onChange={setCollectionTab}
-              ariaLabel="Vue de la collection"
-            />
-            {isMine && (
-              <Link
-                to="/books/new"
-                className={`hidden sm:inline-flex items-center gap-1.5 shrink-0 rounded-full px-4 py-1.5 text-sm shadow-sm ${primaryButtonClass}`}
-              >
-                <span className="text-base leading-none" aria-hidden="true">
-                  +
-                </span>
-                Ajouter un livre
-              </Link>
-            )}
-          </div>
-        )}
-
+    <div className={selectionMode ? 'pb-40' : 'pb-24'}>
+      <main key={ownerId} className="max-w-5xl mx-auto px-6 pt-6 fade-in">
         {!loading && !error && books.length > 0 && collectionTab === 'collection' && (
           <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtrer par statut">
             {STATUS_ORDER.filter((key) => key !== 'wishlist').map((key) => (
@@ -701,7 +593,7 @@ export default function Collection() {
                   <p
                     key={item.renderKey}
                     id={item.renderKey}
-                    className={`col-span-full ${labelClass} border-b border-ink/10 pb-1 mt-2 first:mt-0 scroll-mt-4`}
+                    className={`col-span-full ${labelClass} border-b border-ink/10 pb-1 mt-2 first:mt-0 scroll-mt-4 lg:scroll-mt-20`}
                   >
                     {item.label}
                   </p>
