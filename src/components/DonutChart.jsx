@@ -1,6 +1,6 @@
 // Donut SVG générique : `segments` est une liste de
 // { key, label, value, colorClass }. `colorClass` doit fixer `color` (ex:
-// "text-library") puisque le tracé utilise stroke="currentColor".
+// "text-accent") puisque le tracé utilise stroke="currentColor".
 export default function DonutChart({ segments }) {
   const total = segments.reduce((sum, s) => sum + s.value, 0)
   if (total <= 0) return null

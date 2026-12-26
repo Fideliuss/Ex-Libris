@@ -19,9 +19,9 @@ function startOfWeekMonday(date) {
 
 function levelClass(count) {
   if (count <= 0) return 'bg-ink/5'
-  if (count === 1) return 'bg-library/35'
-  if (count === 2) return 'bg-library/65'
-  return 'bg-library'
+  if (count === 1) return 'bg-accent/35'
+  if (count === 2) return 'bg-accent/65'
+  return 'bg-accent'
 }
 
 // Calendrier façon "contributions" : une case par jour sur les 52 dernières

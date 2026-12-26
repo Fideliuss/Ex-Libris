@@ -124,12 +124,12 @@ export default function Login() {
       <Link
         to="/"
         onClick={handleBackToLanding}
-        className="flex items-center gap-2 text-sm text-ink/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+        className="flex items-center gap-2 text-sm text-ink/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
       >
         <span aria-hidden="true">←</span> Retour à l'accueil
       </Link>
       <div className={`max-w-sm w-full ${cardClass} p-8`}>
-        <p className="font-mono text-xs tracking-widest text-library uppercase mb-2 text-center">
+        <p className="font-mono text-xs tracking-widest text-accent uppercase mb-2 text-center">
           {mode === 'signin' && 'Connexion'}
           {mode === 'signup' && 'Créer un compte'}
           {mode === 'forgot' && 'Mot de passe oublié'}
@@ -168,7 +168,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="w-full rounded-sm border border-stamp/40 text-stamp py-2 text-sm hover:bg-stamp/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                className="w-full rounded-sm border border-stamp/40 text-stamp py-2 text-sm hover:bg-stamp/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Rafraîchir la page
               </button>
@@ -177,7 +177,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting}
-              className={`w-full rounded-sm py-2 text-sm ${primaryButtonClass}`}
+              className={`w-full rounded-full py-2 text-sm ${primaryButtonClass}`}
             >
               {submitting ? 'Connexion…' : 'Se connecter'}
             </button>
@@ -192,7 +192,7 @@ export default function Login() {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={submitting}
-              className="w-full rounded-sm border border-ink/20 py-2 text-sm text-ink/70 hover:border-library hover:text-library focus:outline-none focus-visible:ring-2 focus-visible:ring-library disabled:opacity-60"
+              className="w-full rounded-sm border border-ink/20 py-2 text-sm text-ink/70 hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
             >
               Continuer avec Google
             </button>
@@ -211,7 +211,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => switchMode('forgot')}
-              className="w-full text-center text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+              className="w-full text-center text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
             >
               Mot de passe oublié ?
             </button>
@@ -219,7 +219,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => switchMode('signup')}
-              className="w-full text-center text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+              className="w-full text-center text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
             >
               Créer un compte
             </button>
@@ -283,14 +283,14 @@ export default function Login() {
                 type="checkbox"
                 checked={acceptedPolicy}
                 onChange={(e) => setAcceptedPolicy(e.target.checked)}
-                className="mt-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                className="mt-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
               <span>
                 J'accepte la{' '}
                 <Link
                   to="/confidentialite"
                   target="_blank"
-                  className="text-library underline underline-offset-2 hover:text-library/80"
+                  className="text-accent underline underline-offset-2 hover:text-accent/80"
                 >
                   politique de confidentialité
                 </Link>
@@ -304,7 +304,7 @@ export default function Login() {
               </p>
             )}
             {info && (
-              <p role="status" className="text-sm text-library">
+              <p role="status" className="text-sm text-accent">
                 {info}
               </p>
             )}
@@ -312,7 +312,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting || !acceptedPolicy}
-              className={`w-full rounded-sm py-2 text-sm ${primaryButtonClass}`}
+              className={`w-full rounded-full py-2 text-sm ${primaryButtonClass}`}
             >
               {submitting ? 'Création…' : 'Créer le compte'}
             </button>
@@ -320,7 +320,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => switchMode('signin')}
-              className="w-full text-center text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+              className="w-full text-center text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
             >
               Retour à la connexion
             </button>
@@ -349,7 +349,7 @@ export default function Login() {
               </p>
             )}
             {info && (
-              <p role="status" className="text-sm text-library">
+              <p role="status" className="text-sm text-accent">
                 {info}
               </p>
             )}
@@ -357,7 +357,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting}
-              className={`w-full rounded-sm py-2 text-sm ${primaryButtonClass}`}
+              className={`w-full rounded-full py-2 text-sm ${primaryButtonClass}`}
             >
               {submitting ? 'Envoi…' : 'Envoyer le lien'}
             </button>
@@ -365,7 +365,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => switchMode('signin')}
-              className="w-full text-center text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+              className="w-full text-center text-sm text-ink/70 underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
             >
               Retour à la connexion
             </button>

@@ -72,7 +72,7 @@ export default function RenameableStatRow({
               setConfirmingMerge(false)
             }}
             autoFocus
-            className="text-sm border-b border-ink/30 bg-transparent focus:outline-none focus:border-library flex-1 min-w-0"
+            className="text-sm border-b border-ink/30 bg-transparent focus:outline-none focus:border-accent flex-1 min-w-0"
           />
         ) : (
           <span className="text-sm truncate">{name}</span>

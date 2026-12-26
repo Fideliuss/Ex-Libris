@@ -1,11 +1,11 @@
 const PILL_BASE =
-  'rounded-full px-4 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-library'
-const PILL_ACTIVE = 'bg-library-fill text-white'
-const PILL_IDLE = 'border border-ink/20 text-ink/70 hover:border-library hover:text-library'
+  'rounded-full px-4 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+const PILL_ACTIVE = 'bg-accent text-on-accent'
+const PILL_IDLE = 'border border-ink/20 text-ink/70 hover:border-accent hover:text-accent'
 
 const UNDERLINE_BASE =
-  'flex items-center gap-1.5 text-sm pb-2 border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-t-sm'
-const UNDERLINE_ACTIVE = 'border-library text-library font-medium'
+  'flex items-center gap-1.5 text-sm pb-2 border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-t-sm'
+const UNDERLINE_ACTIVE = 'border-accent text-accent font-medium'
 const UNDERLINE_IDLE = 'border-transparent text-ink/70'
 
 // Barre d'onglets. `tabs` : [{ key, label, title?, badge? }]. Deux styles :

@@ -49,7 +49,7 @@ export default function CoverField({ coverUrl, cover, onExpand }) {
           onDrop={cover.handleDrop}
           className={`w-24 aspect-[2/3] shrink-0 rounded-sm border overflow-hidden flex items-center justify-center transition-colors ${
             cover.dragActive
-              ? 'border-library border-2 bg-library/5'
+              ? 'border-accent border-2 bg-accent/5'
               : coverUrl
                 ? 'border-ink/10 bg-paper'
                 : 'border-dashed border-ink/25 bg-paper'
@@ -60,7 +60,7 @@ export default function CoverField({ coverUrl, cover, onExpand }) {
               type="button"
               onClick={onExpand}
               aria-label="Agrandir la couverture"
-              className="w-full h-full block focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+              className="w-full h-full block focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <img
                 src={coverUrl}
@@ -72,7 +72,7 @@ export default function CoverField({ coverUrl, cover, onExpand }) {
             <button
               type="button"
               onClick={() => coverFileInputRef.current?.click()}
-              className="w-full h-full flex flex-col items-center justify-center gap-1.5 px-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+              className="w-full h-full flex flex-col items-center justify-center gap-1.5 px-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {!cover.dragActive && (
                 <svg
@@ -117,7 +117,7 @@ export default function CoverField({ coverUrl, cover, onExpand }) {
             className={inputClass}
           />
           <div className="flex flex-wrap items-center gap-3">
-            <label className="cursor-pointer rounded-sm border border-ink/20 px-3 py-1.5 text-sm text-ink/70 hover:border-library hover:text-library focus-within:outline-none focus-within:ring-2 focus-within:ring-library">
+            <label className="cursor-pointer rounded-sm border border-ink/20 px-3 py-1.5 text-sm text-ink/70 hover:border-accent hover:text-accent focus-within:outline-none focus-within:ring-2 focus-within:ring-accent">
               {cover.uploading ? 'Import…' : 'Importer une image'}
               <input
                 type="file"
@@ -127,7 +127,7 @@ export default function CoverField({ coverUrl, cover, onExpand }) {
                 disabled={cover.uploading}
               />
             </label>
-            <label className="cursor-pointer rounded-sm border border-ink/20 px-3 py-1.5 text-sm text-ink/70 hover:border-library hover:text-library focus-within:outline-none focus-within:ring-2 focus-within:ring-library">
+            <label className="cursor-pointer rounded-sm border border-ink/20 px-3 py-1.5 text-sm text-ink/70 hover:border-accent hover:text-accent focus-within:outline-none focus-within:ring-2 focus-within:ring-accent">
               {cover.uploading ? 'Import…' : 'Prendre une photo'}
               <input
                 type="file"
@@ -142,7 +142,7 @@ export default function CoverField({ coverUrl, cover, onExpand }) {
               <button
                 type="button"
                 onClick={cover.removeCover}
-                className="text-sm text-ink/70 hover:text-stamp underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+                className="text-sm text-ink/70 hover:text-stamp underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
               >
                 Retirer
               </button>

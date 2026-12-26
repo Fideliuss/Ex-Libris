@@ -53,7 +53,7 @@ export default function ResetPassword() {
           </p>
           <Link
             to="/login"
-            className="text-sm text-library underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+            className="text-sm text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
           >
             Retour à la connexion
           </Link>
@@ -65,7 +65,7 @@ export default function ResetPassword() {
   return (
     <div className="min-h-svh flex items-center justify-center p-6">
       <div className={`max-w-sm w-full ${cardClass} p-8`}>
-        <p className="font-mono text-xs tracking-widest text-library uppercase mb-2 text-center">
+        <p className="font-mono text-xs tracking-widest text-accent uppercase mb-2 text-center">
           Nouveau mot de passe
         </p>
         <h1 className="font-serif text-3xl font-semibold mb-6 text-center">
@@ -101,7 +101,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={submitting}
-            className={`w-full rounded-sm py-2 text-sm ${primaryButtonClass}`}
+            className={`w-full rounded-full py-2 text-sm ${primaryButtonClass}`}
           >
             {submitting ? 'Mise à jour…' : 'Mettre à jour le mot de passe'}
           </button>

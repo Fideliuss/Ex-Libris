@@ -59,7 +59,7 @@ export default function QuickPurchaseModal({ bookTitle, bookAuthor, onConfirm, o
             />
           </div>
         </div>
-        <button type="submit" className={`w-full rounded-sm px-4 py-2.5 text-sm ${primaryButtonClass}`}>
+        <button type="submit" className={`w-full rounded-full px-4 py-2.5 text-sm ${primaryButtonClass}`}>
           Enregistrer
         </button>
         <button type="button" onClick={onSkip} className={`w-full ${backLinkClass} mt-3`}>

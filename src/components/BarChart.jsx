@@ -59,7 +59,7 @@ export default function BarChart({ bars }) {
                   onFocus={() => setHovered(i)}
                   onBlur={() => setHovered(null)}
                   aria-label={`${m.fullLabel} : ${m.count}`}
-                  className="w-full max-w-[24px] bg-library rounded-t-[4px] hover:bg-library/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-library transition-colors"
+                  className="w-full max-w-[24px] bg-accent rounded-t-[4px] hover:bg-accent/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
                   style={{ height: `${m.count > 0 ? Math.max(heightPct, 4) : 0}%` }}
                 />
               </div>

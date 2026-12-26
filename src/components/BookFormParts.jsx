@@ -20,7 +20,7 @@ export function LivePreviewCard({ book, saving, isEdit }) {
     // un écran large). Réservée au desktop : pas de place à côté du
     // formulaire sur un écran étroit.
     <div className="hidden lg:block lg:w-44 lg:shrink-0 lg:sticky lg:top-24">
-      <p className="font-mono text-xs tracking-widest text-library uppercase mb-2">
+      <p className="font-mono text-xs tracking-widest text-accent uppercase mb-2">
         Aperçu
       </p>
       <div
@@ -36,7 +36,7 @@ export function LivePreviewCard({ book, saving, isEdit }) {
         type="submit"
         form="book-form"
         disabled={saving}
-        className={`w-full mt-3 rounded-sm py-2 text-sm ${primaryButtonClass}`}
+        className={`w-full mt-3 rounded-full py-2 text-sm ${primaryButtonClass}`}
       >
         {saving ? 'Enregistrement…' : isEdit ? 'Enregistrer' : 'Ajouter'}
       </button>
@@ -67,7 +67,7 @@ export function WishlistCheckbox({ checked, onChange }) {
       />
       <span
         aria-hidden="true"
-        className={`shrink-0 w-6 h-6 rounded-sm border-2 flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-library peer-focus-visible:ring-offset-2 ${
+        className={`shrink-0 w-6 h-6 rounded-sm border-2 flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 ${
           checked
             ? 'bg-wishlist-fill border-wishlist-fill'
             : 'border-ink/30 bg-surface'
@@ -125,7 +125,7 @@ export function FormSection({ title, defaultOpen = false, children }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex items-center justify-between w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+        className="flex items-center justify-between w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
       >
         <span className="font-serif text-lg font-semibold">{title}</span>
         <span aria-hidden="true" className="text-ink/70">

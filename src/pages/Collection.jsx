@@ -368,7 +368,7 @@ export default function Collection() {
       <header className="flex flex-col sm:flex-row sm:items-center justify-between max-w-5xl mx-auto p-6 gap-4">
         <Link
           to="/"
-          className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+          className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
         >
           <img src="/favicon.svg" alt="" className="w-7 h-7" />
           <span className="font-serif text-xl font-semibold">Ex Libris</span>
@@ -385,13 +385,13 @@ export default function Collection() {
             )}
             <Link
               to="/stats"
-              className={`rounded-sm px-3 py-2 text-sm ${secondaryButtonClass}`}
+              className={`rounded-full px-3 py-2 text-sm ${secondaryButtonClass}`}
             >
               Statistiques
             </Link>
             <Link
               to="/succes"
-              className={`rounded-sm px-3 py-2 text-sm ${secondaryButtonClass}`}
+              className={`rounded-full px-3 py-2 text-sm ${secondaryButtonClass}`}
             >
               Succès
             </Link>
@@ -401,7 +401,7 @@ export default function Collection() {
               to="/account"
               title={user?.email}
               aria-label="Mon compte"
-              className="w-9 h-9 rounded-full bg-library-fill text-white font-mono text-sm flex items-center justify-center hover:bg-library-fill/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-library focus-visible:ring-offset-2"
+              className="w-9 h-9 rounded-full bg-accent text-on-accent font-mono text-sm flex items-center justify-center hover:bg-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               {user?.email?.[0]?.toUpperCase() ?? '?'}
             </Link>
@@ -409,14 +409,14 @@ export default function Collection() {
               <div className="rounded-sm border border-ink/10 bg-card shadow-sm py-1">
                 <Link
                   to="/account"
-                  className="block px-3 py-2 text-sm text-ink/70 hover:bg-paper hover:text-ink focus:outline-none focus-visible:bg-paper"
+                  className="block px-3 py-2 text-sm text-ink/70 hover:bg-ink/5 hover:text-ink focus:outline-none focus-visible:bg-ink/5"
                 >
                   Mon compte
                 </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="block w-full text-left px-3 py-2 text-sm text-ink/70 hover:bg-paper hover:text-stamp focus:outline-none focus-visible:bg-paper"
+                  className="block w-full text-left px-3 py-2 text-sm text-ink/70 hover:bg-ink/5 hover:text-stamp focus:outline-none focus-visible:bg-ink/5"
                 >
                   Déconnexion
                 </button>
@@ -456,7 +456,7 @@ export default function Collection() {
             {isMine && (
               <Link
                 to="/books/new"
-                className={`hidden sm:inline-flex items-center gap-1.5 shrink-0 rounded-sm px-4 py-1.5 text-sm shadow-sm ${primaryButtonClass}`}
+                className={`hidden sm:inline-flex items-center gap-1.5 shrink-0 rounded-full px-4 py-1.5 text-sm shadow-sm ${primaryButtonClass}`}
               >
                 <span className="text-base leading-none" aria-hidden="true">
                   +
@@ -543,7 +543,7 @@ export default function Collection() {
                 </p>
                 <Link
                   to="/books/new"
-                  className={`inline-block rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}
+                  className={`inline-block rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
                 >
                   Ajouter un livre
                 </Link>
@@ -588,7 +588,7 @@ export default function Collection() {
                         collectionTab === 'collection' ? 'wishlist' : 'collection',
                       )
                     }
-                    className="text-library underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+                    className="text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                   >
                     {otherTabMatchCount} résultat
                     {otherTabMatchCount > 1 ? 's' : ''} dans{' '}
@@ -602,7 +602,7 @@ export default function Collection() {
             <button
               type="button"
               onClick={resetFilters}
-              className={`rounded-sm px-4 py-2 text-sm ${secondaryButtonClass}`}
+              className={`rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
             >
               Réinitialiser les filtres
             </button>
@@ -618,7 +618,7 @@ export default function Collection() {
                   <button
                     type="button"
                     onClick={toggleSelectAll}
-                    className="text-xs text-library underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+                    className="text-xs text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                   >
                     {selectedIds.size === visibleBooks.length
                       ? 'Tout désélectionner'
@@ -655,7 +655,7 @@ export default function Collection() {
                     onClick={() =>
                       selectionMode ? exitSelectionMode() : setSelectionMode(true)
                     }
-                    className="text-xs text-ink/70 hover:text-library underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+                    className="text-xs text-ink/70 hover:text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                   >
                     {selectionMode ? 'Annuler' : 'Sélectionner'}
                   </button>
@@ -666,7 +666,7 @@ export default function Collection() {
                       value={sort}
                       onChange={(e) => setSort(e.target.value)}
                       aria-label="Trier par"
-                      className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                      className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       {SORT_GROUPS.map((group) => (
                         <optgroup key={group.label} label={group.label}>
@@ -687,7 +687,7 @@ export default function Collection() {
                           : 'Ordre croissant (cliquer pour inverser)'
                       }
                       aria-label="Inverser l'ordre du tri"
-                      className="rounded-sm border border-ink/20 bg-surface w-7 h-7 flex items-center justify-center text-ink/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+                      className="rounded-sm border border-ink/20 bg-surface w-7 h-7 flex items-center justify-center text-ink/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <span aria-hidden="true">{direction === 'desc' ? '↓' : '↑'}</span>
                     </button>
@@ -750,7 +750,7 @@ export default function Collection() {
           <Link
             to="/books/new"
             aria-label="Ajouter un livre"
-            className="sm:hidden fixed bottom-6 right-6 flex items-center justify-center w-14 h-14 rounded-full bg-library-fill text-white shadow-lg hover:bg-library-fill/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-library"
+            className="sm:hidden fixed bottom-6 right-6 flex items-center justify-center w-14 h-14 rounded-full bg-accent text-on-accent shadow-lg hover:bg-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent"
           >
             <span className="text-3xl leading-none" aria-hidden="true">
               +
@@ -768,7 +768,7 @@ function StatusChip({ active, count, label, onClick, fillClass, borderClass }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         active
           ? fillClass
           : `border ${borderClass} text-ink/70 hover:text-ink`

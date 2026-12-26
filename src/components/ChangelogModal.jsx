@@ -37,7 +37,7 @@ export default function ChangelogModal({ entries, onClose }) {
       <button
         type="button"
         onClick={onClose}
-        className={`w-full rounded-sm px-4 py-2.5 text-sm ${primaryButtonClass}`}
+        className={`w-full rounded-full px-4 py-2.5 text-sm ${primaryButtonClass}`}
       >
         Compris
       </button>

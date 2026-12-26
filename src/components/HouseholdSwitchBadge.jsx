@@ -42,7 +42,7 @@ export default function HouseholdSwitchBadge({ members, selectedId, onSelect, cu
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`flex items-center gap-1.5 rounded-sm px-3 py-2 text-sm ${secondaryButtonClass}`}
+        className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm ${secondaryButtonClass}`}
       >
         {current ? labelFor(current, currentUserId) : 'Mon Ex Libris'}
         <span aria-hidden="true" className="text-xs">
@@ -65,8 +65,8 @@ export default function HouseholdSwitchBadge({ members, selectedId, onSelect, cu
                 onSelect(m.userId)
                 setOpen(false)
               }}
-              className={`block w-full text-left px-3 py-2 text-sm focus:outline-none focus-visible:bg-paper ${
-                m.userId === selectedId ? 'text-library font-medium' : 'text-ink/70 hover:bg-paper hover:text-ink'
+              className={`block w-full text-left px-3 py-2 text-sm focus:outline-none focus-visible:bg-ink/5 ${
+                m.userId === selectedId ? 'text-accent font-medium' : 'text-ink/70 hover:bg-ink/5 hover:text-ink'
               }`}
             >
               {labelFor(m, currentUserId)}

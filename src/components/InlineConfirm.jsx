@@ -20,7 +20,7 @@ export default function InlineConfirm({
         <button
           type="button"
           onClick={onCancel}
-          className="text-sm px-3 py-1.5 rounded-sm border border-ink/20 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+          className="text-sm px-3 py-1.5 rounded-sm border border-ink/20 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           Annuler
         </button>
@@ -28,7 +28,7 @@ export default function InlineConfirm({
           type="button"
           onClick={onConfirm}
           disabled={disabled}
-          className={`text-sm px-3 py-1.5 rounded-sm ${dangerButtonClass}`}
+          className={`text-sm px-3 py-1.5 rounded-full ${dangerButtonClass}`}
         >
           {confirmLabel}
         </button>

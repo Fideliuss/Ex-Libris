@@ -75,12 +75,12 @@ export default function TagInput({
 
   return (
     <div ref={containerRef}>
-      <div className="flex flex-wrap items-center gap-2 w-full rounded-sm border border-ink/20 bg-surface px-3 py-2 focus-within:ring-2 focus-within:ring-library">
+      <div className="flex flex-wrap items-center gap-2 w-full rounded-sm border border-ink/20 bg-surface px-3 py-2 focus-within:ring-2 focus-within:ring-accent">
         {value.map((tag) => (
           <span
             key={tag}
             onMouseDown={keepFocus}
-            className="inline-flex items-center gap-1 border border-library/40 text-ink text-sm px-2 py-1 rounded-full"
+            className="inline-flex items-center gap-1 border border-accent/40 text-ink text-sm px-2 py-1 rounded-full"
           >
             <button
               type="button"

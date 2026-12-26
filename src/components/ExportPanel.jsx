@@ -34,7 +34,7 @@ export default function ExportPanel() {
         type="button"
         onClick={handleExport}
         disabled={working}
-        className={`rounded-sm px-4 py-2 text-sm ${secondaryButtonClass}`}
+        className={`rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
       >
         {working ? 'Export…' : 'Exporter ma bibliothèque (CSV)'}
       </button>

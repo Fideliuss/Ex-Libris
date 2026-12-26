@@ -27,7 +27,7 @@ class ErrorBoundaryImpl extends Component {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className={`rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}
+              className={`rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
             >
               Recharger
             </button>

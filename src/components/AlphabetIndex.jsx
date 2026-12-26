@@ -10,11 +10,11 @@ function LetterButton({ letter, available, active, onClick }) {
       onClick={onClick}
       aria-current={active ? 'true' : undefined}
       aria-label={`Aller à ${letter}`}
-      className={`flex h-5 w-6 items-center justify-center rounded-full text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
+      className={`flex h-5 w-6 items-center justify-center rounded-full text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         active
-          ? 'bg-library-fill text-white'
+          ? 'bg-accent text-on-accent'
           : available
-            ? 'text-ink/80 hover:bg-library-fill hover:text-white cursor-pointer'
+            ? 'text-ink/80 hover:bg-accent hover:text-on-accent cursor-pointer'
             : 'text-ink/20 cursor-default'
       }`}
     >
@@ -71,7 +71,7 @@ export default function AlphabetIndex({ availableLetters, activeLetter, onSelect
               type="button"
               onClick={() => setExpanded(false)}
               aria-label="Fermer l'index alphabétique"
-              className="mb-1 flex h-5 w-6 items-center justify-center rounded-full text-sm text-ink/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+              className="mb-1 flex h-5 w-6 items-center justify-center rounded-full text-sm text-ink/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               ×
             </button>

@@ -130,7 +130,7 @@ export default function SharingPanel({ user }) {
                     <div
                       key={m.userId}
                       title={m.displayName ?? m.email}
-                      className="w-9 h-9 rounded-full bg-library-fill text-white flex items-center justify-center text-xs font-serif font-semibold border-2 border-card"
+                      className="w-9 h-9 rounded-full bg-accent text-on-accent flex items-center justify-center text-xs font-serif font-semibold border-2 border-card"
                     >
                       {initials(m.displayName ?? m.email)}
                     </div>
@@ -151,7 +151,7 @@ export default function SharingPanel({ user }) {
                   <button
                     type="submit"
                     disabled={working}
-                    className={`rounded-sm px-2 py-1 text-xs ${secondaryButtonClass}`}
+                    className={`rounded-full px-2 py-1 text-xs ${secondaryButtonClass}`}
                   >
                     OK
                   </button>
@@ -175,7 +175,7 @@ export default function SharingPanel({ user }) {
                         setNameInput(household.name ?? '')
                         setRenaming(true)
                       }}
-                      className="text-xs text-ink/50 hover:text-library underline underline-offset-2"
+                      className="text-xs text-ink/50 hover:text-accent underline underline-offset-2"
                     >
                       Renommer
                     </button>
@@ -186,11 +186,11 @@ export default function SharingPanel({ user }) {
 
             <div className="text-right shrink-0">
               <p className={`${labelClass} mb-1`}>Ton code ami</p>
-              <span className="font-mono text-lg tracking-widest text-library">{profile.friend_code}</span>
+              <span className="font-mono text-lg tracking-widest text-accent">{profile.friend_code}</span>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="block ml-auto text-xs text-ink/70 hover:text-library underline underline-offset-2"
+                className="block ml-auto text-xs text-ink/70 hover:text-accent underline underline-offset-2"
               >
                 {copied ? 'Copié !' : 'Copier'}
               </button>
@@ -216,7 +216,7 @@ export default function SharingPanel({ user }) {
                 ) : (
                   household.members.map((m) => (
                     <div key={m.userId} className="flex items-center gap-3 py-2">
-                      <div className="w-8 h-8 rounded-full bg-library-fill text-white flex items-center justify-center text-xs font-serif font-semibold shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-accent text-on-accent flex items-center justify-center text-xs font-serif font-semibold shrink-0">
                         {initials(m.displayName ?? m.email)}
                       </div>
                       <span className="text-sm text-ink flex-1">
@@ -263,7 +263,7 @@ export default function SharingPanel({ user }) {
                 <button
                   type="submit"
                   disabled={working || !codeInput.trim()}
-                  className={`rounded-sm px-3 py-2 text-sm ${secondaryButtonClass}`}
+                  className={`rounded-full px-3 py-2 text-sm ${secondaryButtonClass}`}
                 >
                   Inviter
                 </button>
@@ -301,7 +301,7 @@ export default function SharingPanel({ user }) {
                       type="button"
                       onClick={() => runAction(() => acceptHouseholdInvite(inv.id))}
                       disabled={working}
-                      className="text-xs text-library underline underline-offset-2 disabled:opacity-50"
+                      className="text-xs text-accent underline underline-offset-2 disabled:opacity-50"
                     >
                       Accepter
                     </button>

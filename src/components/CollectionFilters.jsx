@@ -55,7 +55,7 @@ export default function CollectionFilters({
           type="button"
           onClick={() => setExpanded((e) => !e)}
           aria-expanded={expanded}
-          className={`rounded-sm px-3 py-2 text-sm ${secondaryButtonClass}`}
+          className={`rounded-full px-3 py-2 text-sm ${secondaryButtonClass}`}
         >
           Filtres{activeCount > 0 && ` (${activeCount})`}{' '}
           <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
@@ -64,7 +64,7 @@ export default function CollectionFilters({
           <button
             type="button"
             onClick={onReset}
-            className="text-sm text-ink/70 hover:text-stamp underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+            className="text-sm text-ink/70 hover:text-stamp underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
           >
             Réinitialiser
           </button>
