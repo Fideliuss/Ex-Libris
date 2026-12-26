@@ -314,7 +314,7 @@ export default function BookDetail() {
 
   if (error || !book) {
     return (
-      <div className="min-h-svh flex items-center justify-center p-6">
+      <div className="flex justify-center px-6 py-16">
         <div className="max-w-sm w-full bg-card border-t-4 border-dashed border-stamp rounded-sm shadow-sm p-8 text-center">
           <p className="text-sm text-stamp mb-4">
             {error ?? 'Livre introuvable.'}
@@ -358,7 +358,7 @@ export default function BookDetail() {
   const bookOwnerLabel = bookOwner?.displayName ?? bookOwner?.email ?? 'l’autre bibliothèque'
 
   return (
-    <div className="min-h-svh p-6">
+    <div className="p-6">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-4 gap-4">
           <button

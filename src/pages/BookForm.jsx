@@ -285,7 +285,7 @@ export default function BookForm() {
   }
 
   return (
-    <div className="min-h-svh p-6">
+    <div className="p-6">
       <div className="max-w-4xl mx-auto lg:flex lg:items-start lg:gap-8">
         <div className="max-w-xl mx-auto lg:mx-0 lg:flex-1 lg:min-w-0">
         <button
