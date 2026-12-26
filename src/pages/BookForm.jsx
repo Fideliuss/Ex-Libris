@@ -308,10 +308,12 @@ export default function BookForm({ drawer }) {
     <div className={drawer ? 'flex min-h-full flex-col' : 'p-6'}>
       <div
         className={
-          drawer ? 'w-full max-w-2xl mx-auto p-6' : 'max-w-4xl mx-auto lg:flex lg:items-start lg:gap-8'
+          drawer
+            ? '@container flex w-full items-start gap-6 p-6'
+            : 'max-w-4xl mx-auto lg:flex lg:items-start lg:gap-8'
         }
       >
-        <div className={drawer ? '' : 'max-w-xl mx-auto lg:mx-0 lg:flex-1 lg:min-w-0'}>
+        <div className={drawer ? 'flex-1 min-w-0' : 'max-w-xl mx-auto lg:mx-0 lg:flex-1 lg:min-w-0'}>
         {/* dans le volet, le titre et la fermeture sont dans son en-tête */}
         {!drawer && (
           <>
@@ -709,12 +711,12 @@ export default function BookForm({ drawer }) {
         </form>
       </div>
 
-        {!drawer && <LivePreviewCard book={book} saving={saving} isEdit={isEdit} />}
+        <LivePreviewCard book={book} saving={saving} isEdit={isEdit} inDrawer={Boolean(drawer)} />
       </div>
 
       {drawer && (
         <div className="sticky bottom-0 z-20 mt-auto border-t border-ink/10 bg-card px-6 py-3">
-          <div className="mx-auto max-w-2xl">
+          <div>
             {error && (
               <p role="alert" className="mb-2 text-sm text-stamp">
                 {error}

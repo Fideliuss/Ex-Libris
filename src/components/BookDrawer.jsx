@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useGoBack } from '../lib/navigation'
 import { rememberShelf } from '../lib/shelfMotion'
-import { ChevronIcon, CloseIcon } from './Icons'
+import { BackIcon, ChevronIcon, CloseIcon } from './Icons'
 import InlineConfirm from './InlineConfirm'
 import LoadingScreen from './LoadingScreen'
 
@@ -67,6 +67,9 @@ export default function BookDrawer() {
     },
     [pathname],
   )
+
+  // depuis le formulaire : retour à la fiche, ou fermeture à l'ajout
+  const cancel = () => leave(mode === 'add' ? close : back)
 
   function confirmLeave() {
     setPending(null)
@@ -215,7 +218,20 @@ export default function BookDrawer() {
             <div ref={setActionsSlot} className="ml-auto flex items-center" />
           </>
         ) : (
-          <h2 className="mr-auto pl-2 font-serif text-lg font-semibold">{TITLES[mode]}</h2>
+          <>
+            {mode === 'edit' && (
+              <button
+                type="button"
+                onClick={cancel}
+                aria-label="Retour à la fiche"
+                title="Retour à la fiche"
+                className={ICON_BUTTON}
+              >
+                <BackIcon />
+              </button>
+            )}
+            <h2 className="mr-auto pl-2 font-serif text-lg font-semibold">{TITLES[mode]}</h2>
+          </>
         )}
         <button
           type="button"
@@ -251,7 +267,7 @@ export default function BookDrawer() {
                 setDirty,
                 // après un enregistrement : de retour à la fiche, ou fermé
                 done: mode === 'add' ? close : back,
-                cancel: () => leave(mode === 'add' ? close : back),
+                cancel,
                 removed: close,
               }}
             />
