@@ -1,6 +1,5 @@
 import { memo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { STATUS_BORDER_CLASS } from '../lib/statusLabels'
 import BookCardVisual from './BookCardVisual'
 import { isPlainLeftClick, navigateWithViewTransition } from '../lib/navigation'
 
@@ -20,42 +19,40 @@ function BookCard({
       preload: () => import('../pages/BookDetail'),
     })
   }
+  const overlay = selectable ? (
+    <span
+      aria-hidden="true"
+      className={`absolute bottom-2 left-2 z-20 w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold ${
+        selected
+          ? 'bg-accent border-accent text-on-accent'
+          : 'bg-card/90 border-ink/30 text-transparent'
+      }`}
+    >
+      ✓
+    </span>
+  ) : (
+    onStartSelection && (
+      <button
+        type="button"
+        aria-label="Sélectionner ce livre"
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          onStartSelection(book.id)
+        }}
+        className="absolute bottom-2 left-2 z-20 w-6 h-6 rounded-full border-2 border-ink/30 bg-card/90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      />
+    )
+  )
+
   const content = (
-    <>
-      {selectable && (
-        <span
-          aria-hidden="true"
-          className={`absolute top-2 left-2 z-10 w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold ${
-            selected
-              ? 'bg-accent border-accent text-on-accent'
-              : 'bg-card/90 border-ink/30 text-transparent'
-          }`}
-        >
-          ✓
-        </span>
-      )}
-
-      {!selectable && onStartSelection && (
-        <button
-          type="button"
-          aria-label="Sélectionner ce livre"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            onStartSelection(book.id)
-          }}
-          className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full border-2 border-ink/30 bg-card/90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        />
-      )}
-
-      <BookCardVisual book={book} />
-    </>
+    <BookCardVisual book={book} selected={selectable && selected}>
+      {overlay}
+    </BookCardVisual>
   )
 
   const baseClass =
-    'group relative block w-full text-left bg-card border-t-4 border-dashed rounded-sm shadow-sm overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-
-  const statusBorderClass = STATUS_BORDER_CLASS[book.status]
+    'group relative block w-full self-start text-left rounded-[2px] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-paper'
 
   if (selectable) {
     return (
@@ -63,9 +60,7 @@ function BookCard({
         type="button"
         onClick={() => onToggleSelect(book.id)}
         aria-pressed={selected}
-        className={`${baseClass} hover:shadow-md transition-shadow ${
-          selected ? 'border-accent' : statusBorderClass
-        }`}
+        className={baseClass}
       >
         {content}
       </button>
@@ -73,11 +68,7 @@ function BookCard({
   }
 
   return (
-    <Link
-      to={`/books/${book.id}`}
-      onClick={handleOpen}
-      className={`${baseClass} ${statusBorderClass} hover:shadow-md transition-shadow`}
-    >
+    <Link to={`/books/${book.id}`} onClick={handleOpen} className={baseClass}>
       {content}
     </Link>
   )

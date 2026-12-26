@@ -611,7 +611,7 @@ export default function Collection() {
             </button>
           </EmptyState>
         ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] lg:gap-5">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:gap-x-6 lg:gap-y-8">
               {gridItems.map((item) =>
                 item.type === 'header' ? (
                   <p

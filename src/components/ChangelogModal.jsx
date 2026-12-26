@@ -6,7 +6,7 @@ export default function ChangelogModal({ entries, onClose }) {
     <Modal
       label="Quoi de neuf"
       onClose={onClose}
-      className="relative w-full max-w-sm max-h-[80vh] overflow-y-auto bg-card border-t-4 border-dashed border-brass rounded-sm shadow-xl p-7"
+      className="relative w-full max-w-sm max-h-[80vh] overflow-y-auto bg-card border border-ink/10 rounded-sm shadow-xl p-7"
     >
       <p className="font-mono text-[10px] uppercase tracking-widest text-brass mb-4">
         Quoi de neuf

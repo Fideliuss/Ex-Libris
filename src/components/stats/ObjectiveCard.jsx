@@ -32,7 +32,7 @@ export default function ObjectiveCard({ isMine, score, breakdown, readingGoals }
   const pct = goal ? Math.min(100, Math.round((score / goal) * 100)) : 0
 
   return (
-    <section className="bg-card border-t-4 border-dashed border-accent rounded-sm shadow-sm p-6">
+    <section className="bg-card border border-ink/10 rounded-sm shadow-sm p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="font-serif text-lg">Objectif de lecture {year}</h2>
         {isMine && !editing && goal != null && (

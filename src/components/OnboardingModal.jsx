@@ -335,7 +335,7 @@ export default function OnboardingModal({ step, onStepChange, onSkip, onFinish, 
         onClick={(e) => e.stopPropagation()}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className={`relative w-full max-w-[420px] max-h-[85vh] overflow-y-auto bg-card border-t-4 border-dashed border-brass rounded-sm shadow-xl p-8 sm:p-9 transition-all duration-200 ${
+        className={`relative w-full max-w-[420px] max-h-[85vh] overflow-y-auto bg-card border border-ink/10 rounded-sm shadow-xl p-8 sm:p-9 transition-all duration-200 ${
           closing ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
         }`}
       >
