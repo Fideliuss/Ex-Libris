@@ -43,11 +43,11 @@ export function useTrackSessionNavigation() {
 // retombe sur `fallback`, en remplaçant l'entrée courante (`replace`) : après
 // une reprise, l'historique d'avant la pause n'est pas fiable, et l'empiler
 // laisserait un « Retour » ultérieur reculer sur une page périmée.
-export function useGoBack(fallback = '/') {
+export function useGoBack(fallback = '/', steps = 1) {
   const navigate = useNavigate()
   return () => {
     if (sessionNavCount > 0) {
-      navigate(-1)
+      navigate(-steps)
     } else {
       navigate(fallback, { replace: true })
     }

@@ -8,7 +8,7 @@ import { ChangelogProvider } from './context/ChangelogProvider'
 import { HouseholdViewProvider } from './context/HouseholdViewProvider'
 import AppShell from './components/AppShell'
 import BookDrawer from './components/BookDrawer'
-import { OpenBookContext } from './hooks/useOpenBookId'
+import { DrawerContext } from './hooks/useOpenBookId'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoadingScreen from './components/LoadingScreen'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -30,19 +30,25 @@ const Achievements = lazy(() => import('./pages/Achievements'))
 const LegalNotice = lazy(() => import('./pages/LegalNotice'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 
-// Une fiche ouverte depuis la collection porte dans son état de navigation la
-// page d'où elle vient : celle-ci reste affichée, la fiche passe en volet par-
-// dessus. Sans cet état (lien direct, nouvel onglet), la fiche est une page.
+// Une fiche, un ajout ou une modification ouverts depuis une page portent dans
+// leur état de navigation cette page : elle reste affichée, ils passent en volet
+// par-dessus. Sans cet état (lien direct, nouvel onglet), ce sont des pages.
 function AppRoutes() {
   const location = useLocation()
   const navigationType = useNavigationType()
   const background = location.state?.background
-  const openBookId = background
-    ? (matchPath('/books/:id', location.pathname)?.params.id ?? null)
+  const drawerOpen = Boolean(background) && location.pathname.startsWith('/books/')
+  const bookId = drawerOpen
+    ? matchPath({ path: '/books/:id', end: false }, location.pathname)?.params.id
     : null
+  const drawer = {
+    open: drawerOpen,
+    bookId: bookId && bookId !== 'new' ? bookId : null,
+    depth: location.state?.depth ?? 0,
+  }
 
   return (
-    <OpenBookContext.Provider value={openBookId}>
+    <DrawerContext.Provider value={drawer}>
       <ErrorBoundary>
         <Suspense fallback={<LoadingScreen />}>
           <Routes location={background ?? location}>
@@ -62,16 +68,18 @@ function AppRoutes() {
               </Route>
             </Route>
           </Routes>
-          {openBookId && (
+          {drawerOpen && (
             <Routes>
               <Route element={<ProtectedRoute />}>
+                <Route path="/books/new" element={<BookDrawer />} />
                 <Route path="/books/:id" element={<BookDrawer />} />
+                <Route path="/books/:id/edit" element={<BookDrawer />} />
               </Route>
             </Routes>
           )}
         </Suspense>
       </ErrorBoundary>
-    </OpenBookContext.Provider>
+    </DrawerContext.Provider>
   )
 }
 

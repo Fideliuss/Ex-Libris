@@ -9,6 +9,7 @@ import { SORT_OPTIONS, groupKeyFor } from '../lib/collectionSort'
 import { sortedUnique } from '../lib/text'
 import { nullIfEmpty } from '../lib/bookPayload'
 import { useHouseholdBooks } from '../hooks/useHouseholdBooks'
+import { useDrawerLink } from '../hooks/useOpenBookId'
 import { describeError } from '../lib/errors'
 import BookCard from '../components/BookCard'
 import CollectionFilters from '../components/CollectionFilters'
@@ -33,6 +34,7 @@ const SCROLL_KEY = 'exlibris:collectionScroll'
 const TAB_TITLES = { collection: 'Collection', wishlist: 'Wishlist', todo: 'À compléter' }
 
 export default function Collection() {
+  const drawerLink = useDrawerLink()
   const { user } = useAuth()
   const { members, ownerId, isMine, books, loading, error, refresh } = useHouseholdBooks()
   const selectedMember = members.find((m) => m.userId === ownerId)
@@ -554,6 +556,7 @@ export default function Collection() {
                 </p>
                 <Link
                   to="/books/new"
+                  {...drawerLink}
                   className={`inline-block rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
                 >
                   Ajouter un livre
@@ -707,6 +710,7 @@ export default function Collection() {
         isMine && (
           <Link
             to="/books/new"
+            {...drawerLink}
             aria-label="Ajouter un livre"
             className="sm:hidden fixed bottom-6 right-6 flex items-center justify-center w-14 h-14 rounded-full bg-accent text-on-accent shadow-lg hover:bg-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent"
           >

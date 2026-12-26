@@ -73,7 +73,12 @@ export default function BarcodeScanner({ onDetected, onClose }) {
   }, [onDetected])
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/90 flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Scanner un code-barres"
+      className="fixed inset-0 z-50 bg-ink/90 flex items-center justify-center p-4"
+    >
       <div
         ref={containerRef}
         className="bg-card rounded-sm shadow-lg max-w-sm w-full p-4"

@@ -267,10 +267,12 @@ export default function BookDetail({ drawer }) {
   const bookOwnerLabel = bookOwner?.displayName ?? bookOwner?.email ?? 'l’autre bibliothèque'
   const isOwner = book.user_id === user?.id
 
+  const edit = drawer ? drawer.edit : () => navigate(`/books/${id}/edit`)
+
   const ownerAction = isOwner ? (
     <button
       type="button"
-      onClick={() => navigate(`/books/${id}/edit`)}
+      onClick={edit}
       className="shrink-0 rounded-full border border-accent px-4 py-1.5 text-sm font-semibold text-accent hover:bg-accent/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       Modifier
@@ -442,7 +444,7 @@ export default function BookDetail({ drawer }) {
             {missingFields.length > 0 && isOwner && (
               <button
                 type="button"
-                onClick={() => navigate(`/books/${id}/edit`)}
+                onClick={edit}
                 className="self-center text-center text-sm text-accent underline underline-offset-4 hover:text-accent/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
               >
                 {missingFields.length} champ{missingFields.length > 1 ? 's' : ''} à compléter :{' '}

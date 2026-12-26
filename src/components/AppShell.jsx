@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { withoutFilters } from '../hooks/useCollectionFilters'
 import { useHouseholdBooks } from '../hooks/useHouseholdBooks'
+import { useDrawerLink } from '../hooks/useOpenBookId'
 import { useSignOut } from '../hooks/useSignOut'
 import { isBookIncomplete } from '../lib/bookCompleteness'
 import { safeSession } from '../lib/safeStorage'
@@ -55,6 +56,7 @@ function AppHeader() {
   const handleSignOut = useSignOut()
   const { members, ownerId, setOwnerId, isMine, books, loading } = useHouseholdBooks()
   const onCollection = pathname === '/'
+  const drawerLink = useDrawerLink()
 
   // Filtres et tri de la collection vivent dans son URL : on les retient pour
   // les retrouver en y revenant depuis une autre page. Gardés hors de React,
@@ -149,6 +151,7 @@ function AppHeader() {
           {isMine && !loading && pathname !== '/books/new' && (
             <Link
               to="/books/new"
+              {...drawerLink}
               className={`hidden sm:inline-flex items-center gap-1.5 shrink-0 rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
             >
               <span className="text-base leading-none" aria-hidden="true">

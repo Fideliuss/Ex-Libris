@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { createBook, deleteBook, getBook, updateBook } from '../lib/books'
 import { useAuth } from '../hooks/useAuth'
@@ -55,13 +55,17 @@ const emptyBook = {
   purchase_date: '',
 }
 
-export default function BookForm() {
+// `drawer` : présent quand le formulaire s'affiche dans le volet (voir
+// BookDrawer.jsx), absent sur la page entière (lien direct).
+export default function BookForm({ drawer }) {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
   const goBack = useGoBack(isEdit ? `/books/${id}` : '/')
 
   const [book, setBook] = useState(emptyBook)
+  // état au chargement, pour savoir si la saisie a changé quelque chose
+  const [baseline, setBaseline] = useState(() => JSON.stringify(emptyBook))
   const { user } = useAuth()
   const { allBooks, upsertBook, removeBook } = useLibraryData()
   // Suggestions de saisie dérivées du cache partagé (mes livres seulement),
@@ -91,7 +95,7 @@ export default function BookForm() {
     getBook(id)
       .then((data) => {
         originalCoverUrlRef.current = data.cover_url ?? null
-        setBook({
+        const loaded = {
           ...emptyBook,
           ...data,
           date_started: data.date_started ?? '',
@@ -106,11 +110,22 @@ export default function BookForm() {
           author: data.author ?? [],
           translator: data.translator ?? [],
           illustrator: data.illustrator ?? [],
-        })
+        }
+        setBook(loaded)
+        setBaseline(JSON.stringify(loaded))
       })
       .catch((err) => setError(describeError(err)))
       .finally(() => setLoading(false))
   }, [id, isEdit])
+
+  // Le volet demande confirmation avant de perdre une saisie : il doit savoir
+  // qu'elle existe dès la frappe, avant le clic qui suit.
+  const setDirty = drawer?.setDirty
+  const dirty = !loading && JSON.stringify(book) !== baseline
+  useLayoutEffect(() => {
+    setDirty?.(dirty)
+    return () => setDirty?.(false)
+  }, [dirty, setDirty])
 
   function set(field, value) {
     setBook((b) => ({ ...b, [field]: value }))
@@ -246,6 +261,7 @@ export default function BookForm() {
           deleteCover(previousCoverUrl)
         }
         cover.clearPendingCover()
+        if (drawer) return drawer.done()
         // On revient en arrière (plutôt que naviguer vers la fiche) pour ne
         // pas empiler une entrée d'historique en plus de celle déjà créée
         // par le clic sur "Modifier" — sinon "Retour" depuis la fiche
@@ -254,6 +270,7 @@ export default function BookForm() {
       } else {
         upsertBook(await createBook(payload))
         cover.clearPendingCover()
+        if (drawer) return drawer.done()
         navigate('/')
       }
     } catch (err) {
@@ -273,6 +290,7 @@ export default function BookForm() {
     try {
       await deleteBook(id)
       removeBook(id)
+      if (drawer) return drawer.removed()
       navigate('/')
     } catch (err) {
       setError(describeError(err))
@@ -281,24 +299,31 @@ export default function BookForm() {
   }
 
   if (loading) {
-    return <LoadingScreen />
+    return <LoadingScreen fullScreen={!drawer} />
   }
 
-  return (
-    <div className="p-6">
-      <div className="max-w-4xl mx-auto lg:flex lg:items-start lg:gap-8">
-        <div className="max-w-xl mx-auto lg:mx-0 lg:flex-1 lg:min-w-0">
-        <button
-          type="button"
-          onClick={goBack}
-          className={backLinkClass}
-        >
-          {isEdit ? '← Retour à la fiche' : '← Retour à la collection'}
-        </button>
+  const submitLabel = saving ? 'Enregistrement…' : isEdit ? 'Enregistrer' : 'Ajouter'
 
-        <h1 className="font-serif text-2xl font-semibold mt-4 mb-6">
-          {isEdit ? 'Modifier le livre' : 'Ajouter un livre'}
-        </h1>
+  return (
+    <div className={drawer ? 'flex min-h-full flex-col' : 'p-6'}>
+      <div
+        className={
+          drawer ? 'w-full max-w-2xl mx-auto p-6' : 'max-w-4xl mx-auto lg:flex lg:items-start lg:gap-8'
+        }
+      >
+        <div className={drawer ? '' : 'max-w-xl mx-auto lg:mx-0 lg:flex-1 lg:min-w-0'}>
+        {/* dans le volet, le titre et la fermeture sont dans son en-tête */}
+        {!drawer && (
+          <>
+            <button type="button" onClick={goBack} className={backLinkClass}>
+              {isEdit ? '← Retour à la fiche' : '← Retour à la collection'}
+            </button>
+
+            <h1 className="font-serif text-2xl font-semibold mt-4 mb-6">
+              {isEdit ? 'Modifier le livre' : 'Ajouter un livre'}
+            </h1>
+          </>
+        )}
 
         {missingFields.length > 0 ? (
           <p className="mb-4 rounded-sm border border-dashed border-brass/50 bg-brass/5 px-3 py-2 text-sm text-ink/70">
@@ -317,7 +342,7 @@ export default function BookForm() {
         <form
           id="book-form"
           onSubmit={handleSubmit}
-          className={`${cardClass} p-6 space-y-5`}
+          className={drawer ? 'space-y-5' : `${cardClass} p-6 space-y-5`}
         >
           <Field label="ISBN">
             <input
@@ -644,20 +669,22 @@ export default function BookForm() {
             </Field>
           </FormSection>
 
-          {error && (
+          {error && !drawer && (
             <p role="alert" className="text-sm text-stamp">
               {error}
             </p>
           )}
 
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className={`flex-1 rounded-full py-2 text-sm ${primaryButtonClass}`}
-            >
-              {saving ? 'Enregistrement…' : isEdit ? 'Enregistrer' : 'Ajouter'}
-            </button>
+          <div className="flex items-center justify-end gap-3 pt-2">
+            {!drawer && (
+              <button
+                type="submit"
+                disabled={saving}
+                className={`flex-1 rounded-full py-2 text-sm ${primaryButtonClass}`}
+              >
+                {submitLabel}
+              </button>
+            )}
 
             {isEdit && !confirmingDelete && (
               <button
@@ -682,15 +709,44 @@ export default function BookForm() {
         </form>
       </div>
 
-        <LivePreviewCard book={book} saving={saving} isEdit={isEdit} />
+        {!drawer && <LivePreviewCard book={book} saving={saving} isEdit={isEdit} />}
       </div>
+
+      {drawer && (
+        <div className="sticky bottom-0 z-20 mt-auto border-t border-ink/10 bg-card px-6 py-3">
+          <div className="mx-auto max-w-2xl">
+            {error && (
+              <p role="alert" className="mb-2 text-sm text-stamp">
+                {error}
+              </p>
+            )}
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={drawer.cancel}
+                className={`rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                form="book-form"
+                disabled={saving}
+                className={`rounded-full px-6 py-2 text-sm ${primaryButtonClass}`}
+              >
+                {submitLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Équivalent mobile du bouton flottant sous l'aperçu (desktop) :
           l'aperçu lui-même est caché en dessous de lg, donc pas de colonne
           sticky où l'accrocher. Même gabarit que le "+" flottant de
           Collection.jsx pour rester cohérent, mais calé sur le seuil lg
           (pas sm) puisque c'est celui qui régit l'aperçu sur cette page. */}
-      <button
+      {!drawer && <button
         type="submit"
         form="book-form"
         disabled={saving}
@@ -706,7 +762,7 @@ export default function BookForm() {
             ✓
           </span>
         )}
-      </button>
+      </button>}
 
       {scannerOpen && (
         <Suspense
