@@ -6,12 +6,16 @@ import LoadingScreen from './LoadingScreen'
 
 const BookDetail = lazy(() => import('../pages/BookDetail'))
 
+// Un clic sur un de ces éléments garde son rôle : il ne referme pas le volet.
+// Les livres de la grille sont des liens (ou des boutons en sélection).
+const KEEPS_OPEN = 'a, button, input, select, textarea, label, [role="dialog"]'
+
 const ICON_BUTTON =
   'w-9 h-9 shrink-0 flex items-center justify-center rounded-full text-ink/70 hover:bg-ink/5 hover:text-accent disabled:opacity-30 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
 // Fiche d'un livre en volet, au-dessus de la page d'où on l'a ouverte (plein
 // écran sous 1024 px). La page derrière reste utilisable : cliquer un autre
-// livre remplace celui du volet. Les flèches suivent la liste affichée au
+// livre remplace celui du volet, cliquer dans le vide le referme. Les flèches suivent la liste affichée au
 // moment de l'ouverture, reçue dans l'état de navigation.
 export default function BookDrawer() {
   const { id } = useParams()
@@ -48,6 +52,27 @@ export default function BookDrawer() {
     window.addEventListener('keydown', handleKeyDown, true)
     return () => window.removeEventListener('keydown', handleKeyDown, true)
   }, [close, goTo, prevId, nextId])
+
+  // Un clic dans le vide de la page referme le volet. L'appui doit aussi avoir
+  // commencé dans le vide : sélectionner du texte de la fiche et relâcher à
+  // côté ne la ferme pas. Phase de capture : avant que le clic ne change le DOM.
+  const pressedOnEmpty = useRef(false)
+  useEffect(() => {
+    const isEmptySpace = (target) => target instanceof Element && !target.closest(KEEPS_OPEN)
+    function handlePointerDown(e) {
+      pressedOnEmpty.current = isEmptySpace(e.target)
+    }
+    function handleClick(e) {
+      if (pressedOnEmpty.current && isEmptySpace(e.target)) close()
+      pressedOnEmpty.current = false
+    }
+    window.addEventListener('pointerdown', handlePointerDown, true)
+    window.addEventListener('click', handleClick, true)
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown, true)
+      window.removeEventListener('click', handleClick, true)
+    }
+  }, [close])
 
   // Le clavier passe dans le volet à l'ouverture, puis revient où il était.
   const panelRef = useRef(null)
