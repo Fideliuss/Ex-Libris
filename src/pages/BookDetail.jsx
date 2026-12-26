@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getBook, getSeriesSiblings, updateBook } from '../lib/books'
@@ -11,122 +11,25 @@ import {
 } from '../lib/editionTypes'
 import { useAuth } from '../hooks/useAuth'
 import { useLibraryData } from '../hooks/useLibraryData'
-import {
-  STATUS_BADGE_CLASS,
-  STATUS_BORDER_CLASS,
-  STATUS_LABELS,
-  STATUS_ORDER,
-} from '../lib/statusLabels'
+import { STATUS_BADGE_CLASS, STATUS_LABELS, STATUS_ORDER } from '../lib/statusLabels'
 import { describeError } from '../lib/errors'
 import { BOOK_TYPES, SERIES_DRIVEN_TYPES } from '../lib/bookTypes'
-import { primaryButtonClass, backLinkClass } from '../lib/ui'
+import { backLinkClass } from '../lib/ui'
 import { formatDate, todayDateOnly } from '../lib/dates'
 import { navigateWithViewTransition, useGoBack } from '../lib/navigation'
 import StarRating from '../components/StarRating'
 import CoverLightbox from '../components/CoverLightbox'
 import LoadingScreen from '../components/LoadingScreen'
-import BookCover from '../components/BookCover'
+import BookShelf from '../components/BookShelf'
+import ReadingJourney from '../components/ReadingJourney'
 import QuickRatingModal from '../components/QuickRatingModal'
 import QuickPurchaseModal from '../components/QuickPurchaseModal'
 import { buildTomeSlots } from '../lib/tomeSlots'
-import { chipLabel, volumeLabel } from '../lib/volumeLabel'
+import { buildReadingJourney } from '../lib/readingJourney'
+import { volumeLabel } from '../lib/volumeLabel'
 
-function TomeChips({ slots, currentId, onSelect }) {
-  const scrollRef = useRef(null)
-
-  useEffect(() => {
-    const el = scrollRef.current?.querySelector(`[data-slot="${currentId}"]`)
-    el?.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' })
-  }, [currentId])
-
-  // Molette verticale -> défilement horizontal : sans ça, la rangée n'est
-  // scrollable qu'au doigt (mobile) ou en glissant la scrollbar. Sur PC
-  // avec une souris classique, rien ne permettait d'atteindre les chips
-  // hors champ.
-  useEffect(() => {
-    const el = scrollRef.current
-    if (!el) return
-    function onWheel(e) {
-      if (e.deltaY === 0 || el.scrollWidth <= el.clientWidth) return
-      e.preventDefault()
-      el.scrollLeft += e.deltaY
-    }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [])
-
-  return (
-    <div
-      ref={scrollRef}
-      role="group"
-      aria-label="Tomes de la série"
-      className="flex items-center gap-1 overflow-x-auto min-w-0 flex-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {slots.map((slot, position) => {
-        if (slot.type === 'ellipsis') {
-          return (
-            <span
-              key={slot.key}
-              aria-hidden="true"
-              title={`Tomes ${slot.from} à ${slot.to} non possédés`}
-              className="shrink-0 w-6 h-6 flex items-center justify-center text-xs text-ink/70"
-            >
-              ···
-            </span>
-          )
-        }
-        if (slot.type === 'gap') {
-          return (
-            <span
-              key={`gap-${slot.index}`}
-              title={`Tome ${slot.index} non possédé`}
-              className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full border border-dashed border-ink/20 text-[10px] font-mono text-ink/70"
-            >
-              {slot.index}
-            </span>
-          )
-        }
-        const active = slot.id === currentId
-        const offSeries = slot.type === 'offSeries'
-        const label = offSeries
-          ? volumeLabel({ is_off_series: true, series_index: slot.index })
-          : `Tome ${slot.index}`
-        const chip = (
-          <button
-            key={slot.id}
-            type="button"
-            data-slot={slot.id}
-            disabled={active}
-            onClick={() => onSelect(slot)}
-            aria-current={active ? 'true' : undefined}
-            title={`${label} (${STATUS_LABELS[slot.status] ?? slot.status})`}
-            className={`shrink-0 h-6 flex items-center justify-center rounded-full border text-[10px] font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default ${
-              offSeries ? 'min-w-6 px-1.5' : 'w-6'
-            } ${
-              active
-                ? `${STATUS_BADGE_CLASS[slot.status] ?? 'bg-ink/70 text-white'} border-transparent`
-                : `${STATUS_BORDER_CLASS[slot.status] ?? 'border-ink/40'} text-ink/70 hover:bg-ink/5`
-            }`}
-          >
-            {chipLabel(slot)}
-          </button>
-        )
-        // Un séparateur avant le premier hors-série, pour le distinguer des tomes.
-        if (offSeries && position > 0 && slots[position - 1].type !== 'offSeries') {
-          return [
-            <span
-              key={`sep-${slot.id}`}
-              aria-hidden="true"
-              className="shrink-0 mx-1 h-4 w-px bg-ink/20"
-            />,
-            chip,
-          ]
-        }
-        return chip
-      })}
-    </div>
-  )
-}
+// ordre des boutons d'état de la fiche : la wishlist, hors parcours, en dernier
+const STATUS_CHOICES = ['to-read', 'reading', 'read', 'wishlist']
 
 // `drawer` : présent quand la fiche s'affiche dans le volet (voir
 // BookDrawer.jsx), absent sur la page entière (lien direct, statistiques).
@@ -368,24 +271,46 @@ export default function BookDetail({ drawer }) {
 
   const bookOwner = members.find((m) => m.userId === book.user_id)
   const bookOwnerLabel = bookOwner?.displayName ?? bookOwner?.email ?? 'l’autre bibliothèque'
+  const isOwner = book.user_id === user?.id
 
-  const ownerAction =
-    book.user_id === user?.id ? (
-      <button
-        type="button"
-        onClick={() => navigate(`/books/${id}/edit`)}
-        className={`shrink-0 rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
-      >
-        Modifier
-      </button>
-    ) : (
-      <span className="shrink-0 font-mono text-xs uppercase tracking-widest text-brass">
-        Livre de {bookOwnerLabel}
-      </span>
-    )
+  const ownerAction = isOwner ? (
+    <button
+      type="button"
+      onClick={() => navigate(`/books/${id}/edit`)}
+      className="shrink-0 rounded-full border border-accent px-4 py-1.5 text-sm font-semibold text-accent hover:bg-accent/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    >
+      Modifier
+    </button>
+  ) : (
+    <span className="shrink-0 font-mono text-xs uppercase tracking-widest text-brass">
+      Livre de {bookOwnerLabel}
+    </span>
+  )
+
+  const journey = buildReadingJourney(book)
+  const seriesLine = isSeriesVolume
+    ? volumeLabel(book)
+    : [book.series, volumeLabel(book)].filter(Boolean).join(', ')
+
+  // Seuls les champs remplis s'affichent ; les absents sont signalés en
+  // dessous. Dates et prix sont dans le parcours, sauf en wishlist.
+  const details = [
+    ['Éditeur', book.publisher],
+    ['Collection', book.collection],
+    ['Format', [formatValue, bindingValue, ...otherEditions].filter(Boolean).join(', ')],
+    ['Type', book.type !== 'book' && BOOK_TYPES[book.type]],
+    ['Pages', book.page_count],
+    ['ISBN', book.isbn],
+    ['Traduction', book.translator?.join(', ')],
+    ['Illustrations', book.illustrator?.join(', ')],
+    ['Univers', book.universe],
+    ['Acheté le', !journey && formatDate(book.purchase_date)],
+    ['Prix', !journey && book.price != null && `${Number(book.price).toFixed(2)} €`],
+    ['Ajouté le', book.created_at && formatDate(book.created_at.slice(0, 10))],
+  ].filter(([, value]) => value)
 
   return (
-    <div className="p-6">
+    <div className={drawer ? '' : 'p-6'}>
       <div className="max-w-2xl mx-auto">
         {drawer ? (
           drawer.actionsSlot && createPortal(ownerAction, drawer.actionsSlot)
@@ -398,321 +323,142 @@ export default function BookDetail({ drawer }) {
           </div>
         )}
 
-        <div
+        <article
           className={
-            drawer ? 'relative' : 'relative bg-card border border-ink/10 rounded-sm shadow-sm p-6'
+            drawer ? '' : 'overflow-hidden bg-card border border-ink/10 rounded-sm shadow-sm'
           }
         >
-          {book.created_at && (
-            <p className="text-right font-mono text-[10px] text-ink/70 -mt-3 mb-2">
-              Ajouté le {formatDate(book.created_at.slice(0, 10))}
-            </p>
-          )}
+          <BookShelf
+            book={book}
+            slots={tomeSlots}
+            volume={isSeriesVolume && !book.is_off_series ? book.series_index : null}
+            onSelect={handleChipSelect}
+            onZoom={book.cover_url ? () => setCoverExpanded(true) : undefined}
+          />
 
-          {missingFields.length > 0 && book.user_id === user?.id && (
-            <button
-              type="button"
-              onClick={() => navigate(`/books/${id}/edit`)}
-              className="block w-full text-left rounded-sm border border-dashed border-brass/50 bg-brass/5 px-3 py-2 text-sm text-ink/70 hover:border-brass hover:bg-brass/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <span className="font-medium text-brass">
-                {missingFields.length} champ{missingFields.length > 1 ? 's' : ''} à
-                compléter :
-              </span>{' '}
-              {missingFields.join(', ')}
-            </button>
-          )}
-
-          <div className="relative flex gap-6 flex-col sm:flex-row mt-3">
-            <BookCover
-              book={book}
-              volume={isSeriesVolume && !book.is_off_series ? book.series_index : null}
-              onZoom={book.cover_url ? () => setCoverExpanded(true) : undefined}
-              reserveSlot={false}
-              className="w-40 self-start shrink-0 mx-auto sm:mx-0"
-            />
-
-            <div className="flex-1 min-w-0">
-              {isSeriesVolume ? (
-                <>
-                  <h1 className="font-serif text-2xl font-semibold">
-                    {book.series}
-                  </h1>
-                  {volumeLabel(book) && (
-                    <p className="font-mono text-base text-brass font-semibold mt-0.5">
-                      {volumeLabel(book)}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <>
-                  <h1 className="font-serif text-2xl font-semibold">
-                    {book.title}
-                  </h1>
-                  {book.series && (
-                    <p className="text-sm text-brass mt-0.5">
-                      {book.series}
-                      {book.is_off_series && ` · ${volumeLabel(book)}`}
-                    </p>
-                  )}
-                </>
-              )}
-              {visibleSiblings.length > 1 && (
-                <div className="flex items-center gap-2 mt-1 max-w-full">
-                  {hasOrder ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => goToSibling(prevSibling, 'back')}
-                        disabled={!prevSibling}
-                        aria-label="Tome précédent"
-                        className="shrink-0 text-sm text-accent hover:text-accent/80 disabled:text-ink/20 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
-                      >
-                        ‹
-                      </button>
-                      <TomeChips
-                        slots={tomeSlots}
-                        currentId={id}
-                        onSelect={handleChipSelect}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => goToSibling(nextSibling, 'forward')}
-                        disabled={!nextSibling}
-                        aria-label="Tome suivant"
-                        className="shrink-0 text-sm text-accent hover:text-accent/80 disabled:text-ink/20 disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
-                      >
-                        ›
-                      </button>
-                    </>
-                  ) : (
-                    <span className="font-mono text-[11px] text-ink/70">
-                      {visibleSiblings.length} tomes possédés
-                    </span>
-                  )}
-                </div>
-              )}
-              <p className={`text-ink/70 mt-1 ${book.author?.length ? '' : 'italic'}`}>
+          <div className="flex flex-col gap-6 px-6 py-6 sm:px-8">
+            <header className="flex flex-col gap-2">
+              <h1 className="font-serif text-3xl font-medium leading-tight">
+                {isSeriesVolume ? book.series : book.title}
+              </h1>
+              <p className={`text-sm text-ink/70 ${book.author?.length ? '' : 'italic'}`}>
                 {book.author?.length ? book.author.join(', ') : 'Auteur non renseigné'}
+                {seriesLine && <span className="not-italic"> · {seriesLine}</span>}
               </p>
-              {(book.translator?.length > 0 || book.illustrator?.length > 0) && (
-                <p className="text-xs text-ink/70 mt-0.5">
-                  {book.translator?.length > 0 &&
-                    `Traduit par ${book.translator.join(', ')}`}
-                  {book.translator?.length > 0 && book.illustrator?.length > 0 && ' · '}
-                  {book.illustrator?.length > 0 &&
-                    `Illustré par ${book.illustrator.join(', ')}`}
+              {/* sans numéro, les tranches ne peuvent pas être rangées */}
+              {visibleSiblings.length > 1 && tomeSlots.length === 0 && (
+                <p className="font-mono text-[11px] text-ink/70">
+                  {visibleSiblings.length} tomes possédés
                 </p>
               )}
-              <p className="text-sm text-ink/70 mt-0.5">
-                <span className={book.publisher ? '' : 'italic'}>
-                  {book.publisher || 'Éditeur non renseigné'}
-                </span>
-                {book.collection && ` · ${book.collection}`}
-              </p>
-              {(formatValue || bindingValue) && (
-                <div className="flex items-center gap-3.5 mt-2">
-                  {formatValue && (
-                    <span className="flex items-center gap-1 text-sm text-brass-fill">
-                      <svg
-                        viewBox="0 0 20 20"
-                        className="w-3.5 h-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        {formatValue === 'Numérique' ? (
-                          <>
-                            <rect x="4" y="3" width="12" height="14" rx="1.5" />
-                            <line x1="7" y1="14.5" x2="13" y2="14.5" />
-                          </>
-                        ) : formatValue === 'Poche' ? (
-                          <rect x="6.5" y="3" width="7" height="14" rx="1" />
-                        ) : (
-                          <rect x="4.5" y="2.5" width="11" height="15" rx="1" />
-                        )}
-                      </svg>
-                      {formatValue}
-                    </span>
-                  )}
-                  {formatValue && bindingValue && (
-                    <span className="w-[3px] h-[3px] rounded-full bg-ink/30" aria-hidden="true" />
-                  )}
-                  {bindingValue && (
-                    <span className="flex items-center gap-1 text-sm text-brass-fill">
-                      <svg
-                        viewBox="0 0 20 20"
-                        className="w-3.5 h-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M4 3.5h9a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 0-2.5-2.5H4Z" />
-                        <line x1="4" y1="3.5" x2="4" y2="13.5" />
-                      </svg>
-                      {bindingValue}
-                    </span>
-                  )}
-                </div>
-              )}
-              {otherEditions.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-1.5">
-                  {otherEditions.map((e) => (
-                    <span
-                      key={e}
-                      className="text-xs px-2 py-0.5 rounded-full border border-brass/40 text-brass"
-                    >
-                      {e}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2 mt-3">
-                {book.user_id === user?.id ? (
-                  <select
-                    value={book.status}
-                    onChange={(e) => handleStatusChange(e.target.value)}
-                    disabled={statusSaving}
-                    aria-label="Changer le statut"
-                    className={`font-mono text-xs uppercase rounded-full px-2 py-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-accent disabled:opacity-60 ${STATUS_BADGE_CLASS[book.status] ?? 'bg-ink/10 text-ink/70'}`}
-                  >
-                    {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <span
-                    className={`font-mono text-xs uppercase rounded-full px-2 py-0.5 ${STATUS_BADGE_CLASS[book.status] ?? 'bg-ink/10 text-ink/70'}`}
-                  >
-                    {STATUS_LABELS[book.status] ?? book.status}
-                  </span>
-                )}
-                {book.type !== 'book' && (
-                  <span className="font-mono text-xs uppercase text-ink/70 border border-ink/20 rounded-full px-2 py-0.5">
-                    {BOOK_TYPES[book.type]}
-                  </span>
-                )}
-                {book.rating > 0 && <StarRating value={book.rating} readOnly size="sm" />}
-              </div>
-
-              {specialEditions.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-3">
+              {(book.rating > 0 || book.tags?.length > 0 || specialEditions.length > 0) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {book.rating > 0 && <StarRating value={book.rating} readOnly size="sm" />}
                   {specialEditions.map((label, i) => (
                     <span
                       key={label}
-                      className={`inline-block border-2 border-brass text-brass font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-sm bg-card shadow-sm ${
+                      className={`border-2 border-brass text-brass font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-sm ${
                         i % 2 === 0 ? '-rotate-3' : 'rotate-3'
                       }`}
                     >
                       {label}
                     </span>
                   ))}
-                </div>
-              )}
-
-              {statusError && (
-                <p role="alert" className="text-xs text-stamp mt-2">
-                  {statusError}
-                </p>
-              )}
-
-              {book.tags?.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-3">
-                  {book.tags.map((tag) => (
+                  {book.tags?.map((tag) => (
                     <span
                       key={tag}
-                      className="bg-accent text-on-accent text-xs px-2 py-0.5 rounded-full"
+                      className="rounded-full border border-ink/15 px-2.5 py-1 text-xs text-ink/80"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
               )}
-            </div>
+            </header>
 
-            {book.universe && (
-              <span
-                className="absolute bottom-0 right-0 bg-ink text-paper font-mono text-[10px] uppercase tracking-widest px-2 py-1 rounded-sm"
-                aria-label={`Univers : ${book.universe}`}
-              >
-                {book.universe}
-              </span>
-            )}
-          </div>
-
-          <div className="mt-6 pt-6 border-t border-ink/10">
-            <h2 className="font-serif text-lg mb-2">Résumé</h2>
-            <p
-              className={`text-sm text-ink/70 whitespace-pre-line ${book.description ? '' : 'italic'}`}
-            >
-              {book.description || 'Résumé non renseigné.'}
-            </p>
-          </div>
-
-          {book.favorite_quote && (
-            <div className="mt-6 pt-6 border-t border-ink/10">
-              <blockquote className="border-l-2 border-brass pl-4 py-1">
-                <p className="font-serif text-lg italic text-ink/80 whitespace-pre-line">
-                  « {book.favorite_quote} »
+            <div>
+              {isOwner ? (
+                <div
+                  role="group"
+                  aria-label="Changer le statut"
+                  className="inline-flex flex-wrap gap-0.5 rounded-3xl border border-ink/10 p-[3px]"
+                >
+                  {STATUS_CHOICES.map((value) => {
+                    const active = book.status === value
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={statusSaving}
+                        onClick={() => !active && handleStatusChange(value)}
+                        className={`h-9 rounded-full px-3.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60 ${
+                          active
+                            ? `${STATUS_BADGE_CLASS[value]} font-semibold`
+                            : 'text-ink/70 hover:bg-ink/5'
+                        }`}
+                      >
+                        {STATUS_LABELS[value]}
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : (
+                <span
+                  className={`font-mono text-xs uppercase rounded-full px-2 py-0.5 ${STATUS_BADGE_CLASS[book.status] ?? 'bg-ink/10 text-ink/70'}`}
+                >
+                  {STATUS_LABELS[book.status] ?? book.status}
+                </span>
+              )}
+              {statusError && (
+                <p role="alert" className="text-xs text-stamp mt-2">
+                  {statusError}
                 </p>
-              </blockquote>
+              )}
             </div>
-          )}
 
-          <div className="mt-6 pt-6 border-t border-ink/10 grid grid-cols-2 sm:grid-cols-3 gap-4">
-            <DetailField
-              label="ISBN"
-              value={book.isbn}
-              mono
-              placeholder="Non renseigné"
-            />
-            <DetailField
-              label="Pages"
-              value={book.page_count}
-              mono
-              placeholder="Non renseigné"
-            />
-            <DetailField
-              label="Date de début"
-              value={formatDate(book.date_started)}
-              placeholder="Non renseigné"
-            />
-            <DetailField
-              label="Date de fin"
-              value={formatDate(book.date_finished)}
-              placeholder="Non renseigné"
-            />
-            <DetailField
-              label="Date d'achat"
-              value={formatDate(book.purchase_date)}
-              placeholder="Non renseigné"
-            />
-            <DetailField
-              label="Prix"
-              value={book.price != null ? `${Number(book.price).toFixed(2)} €` : null}
-              mono
-              placeholder="Non renseigné"
-            />
-          </div>
-
-          {book.notes && (
-            <div className="mt-6 pt-6 border-t border-ink/10">
-              <h2 className="font-serif text-lg mb-2">Notes</h2>
-              <p className="text-sm text-ink/70 whitespace-pre-line">
-                {book.notes}
+            {book.description && (
+              <p className="border-t border-ink/10 pt-6 text-sm leading-relaxed whitespace-pre-line">
+                {book.description}
               </p>
-            </div>
-          )}
-        </div>
+            )}
+
+            {(book.favorite_quote || book.notes) && (
+              <div className="flex flex-col gap-2 border-l-2 border-accent pl-4">
+                {book.favorite_quote && (
+                  <blockquote className="font-serif text-xl italic whitespace-pre-line">
+                    « {book.favorite_quote} »
+                  </blockquote>
+                )}
+                {book.notes && (
+                  <p className="text-sm leading-relaxed whitespace-pre-line">{book.notes}</p>
+                )}
+              </div>
+            )}
+
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ink/10 pt-6">
+              {details.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-ink/70">{label}</dt>
+                  <dd className="text-sm break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {missingFields.length > 0 && isOwner && (
+              <button
+                type="button"
+                onClick={() => navigate(`/books/${id}/edit`)}
+                className="self-center text-center text-sm text-accent underline underline-offset-4 hover:text-accent/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
+              >
+                {missingFields.length} champ{missingFields.length > 1 ? 's' : ''} à compléter :{' '}
+                {missingFields.join(', ')}
+              </button>
+            )}
+
+            {journey && <ReadingJourney journey={journey} status={book.status} />}
+          </div>
+        </article>
       </div>
 
       {coverExpanded && (
@@ -739,21 +485,6 @@ export default function BookDetail({ drawer }) {
           onSkip={() => setShowPurchasePrompt(false)}
         />
       )}
-    </div>
-  )
-}
-
-function DetailField({ label, value, mono, placeholder }) {
-  const isEmpty = value === null || value === undefined || value === ''
-  if (isEmpty && !placeholder) return null
-  return (
-    <div>
-      <p className="text-xs text-ink/70">{label}</p>
-      <p
-        className={`text-sm ${isEmpty ? 'italic' : mono ? 'font-mono' : ''}`}
-      >
-        {isEmpty ? placeholder : value}
-      </p>
     </div>
   )
 }

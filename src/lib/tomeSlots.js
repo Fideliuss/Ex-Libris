@@ -64,3 +64,16 @@ export function buildTomeSlots(siblings) {
   }
   return [...slots, ...offSeries]
 }
+
+// Ce que l'étagère de la fiche aligne : les emplacements de la série, avec le
+// livre ouvert à sa place (`current`, montré de face). Il prend celle de son
+// tome s'il en existe un autre exemplaire, sinon la tête de l'étagère.
+export function buildShelf(slots, book) {
+  let position = slots.findIndex((s) => s.id === book.id)
+  if (position < 0 && !book.is_off_series) {
+    position = slots.findIndex((s) => s.type === 'owned' && s.index === book.series_index)
+  }
+  const current = { type: 'current' }
+  if (position < 0) return [current, ...slots]
+  return slots.map((slot, i) => (i === position ? current : slot))
+}
