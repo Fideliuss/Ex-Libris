@@ -311,7 +311,7 @@ export default function BookDetail({ drawer }) {
 
   return (
     <div className={drawer ? '' : 'p-6'}>
-      <div className="max-w-2xl mx-auto">
+      <div className={drawer ? '' : 'max-w-2xl mx-auto'}>
         {drawer ? (
           drawer.actionsSlot && createPortal(ownerAction, drawer.actionsSlot)
         ) : (
@@ -336,7 +336,7 @@ export default function BookDetail({ drawer }) {
             onZoom={book.cover_url ? () => setCoverExpanded(true) : undefined}
           />
 
-          <div className="flex flex-col gap-6 px-6 py-6 sm:px-8">
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 py-6 sm:px-8">
             <header className="flex flex-col gap-2">
               <h1 className="font-serif text-3xl font-medium leading-tight">
                 {isSeriesVolume ? book.series : book.title}
@@ -436,7 +436,7 @@ export default function BookDetail({ drawer }) {
               </div>
             )}
 
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ink/10 pt-6">
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 border-t border-ink/10 pt-6">
               {details.map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-xs text-ink/70">{label}</dt>

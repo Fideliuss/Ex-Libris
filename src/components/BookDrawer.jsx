@@ -91,7 +91,7 @@ export default function BookDrawer() {
       tabIndex={-1}
       role="dialog"
       aria-label="Fiche du livre"
-      className="drawer-right fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-card shadow-2xl lg:w-[520px] lg:border-l lg:border-ink/10 focus:outline-none"
+      className="drawer-right fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-card shadow-2xl lg:w-[clamp(560px,52vw,880px)] lg:border-l lg:border-ink/10 focus:outline-none"
     >
       <div className="flex items-center gap-1 border-b border-ink/10 px-4 py-3">
         <button
