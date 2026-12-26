@@ -54,7 +54,7 @@ class ErrorBoundaryImpl extends Component {
 // provider qui doit tenir sur plusieurs pages.
 export default function ErrorBoundary({ children }) {
   const location = useLocation()
-  return (
-    <ErrorBoundaryImpl key={location.pathname}>{children}</ErrorBoundaryImpl>
-  )
+  // fiche en volet : la page affichée reste celle de derrière, ne pas la remonter
+  const page = location.state?.background?.pathname ?? location.pathname
+  return <ErrorBoundaryImpl key={page}>{children}</ErrorBoundaryImpl>
 }

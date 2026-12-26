@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useCollectionFilters } from '../hooks/useCollectionFilters'
 import { useAuth } from '../hooks/useAuth'
@@ -188,6 +188,14 @@ export default function Collection() {
   )
 
   const visibleBooks = sortedBooks
+
+  // Ordre affiché, lu par une carte au moment d'ouvrir le volet. Par référence
+  // pour ne pas re-rendre toute la grille à chaque changement de liste.
+  const orderRef = useRef([])
+  useEffect(() => {
+    orderRef.current = visibleBooks.map((b) => b.id)
+  }, [visibleBooks])
+  const getOrder = useCallback(() => orderRef.current, [])
 
   // Une entrée "header" avant chaque nouveau groupe (lettre/mois/statut),
   // ou juste les livres si le tri actif ne se groupe pas (note, tome).
@@ -623,6 +631,7 @@ export default function Collection() {
                   </p>
                 ) : (
                   <BookCard
+                    getOrder={getOrder}
                     key={item.renderKey}
                     book={item.book}
                     selectable={selectionMode}

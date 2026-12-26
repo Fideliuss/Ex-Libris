@@ -217,10 +217,16 @@ body {
     animation: fade-in 0.25s ease-out both;
   }
 }
-/* Volet des filtres : il glisse depuis la gauche, le voile apparaît avec. */
+/* Volets : les filtres glissent depuis la gauche, avec un voile ; la fiche
+   d'un livre glisse depuis la droite. */
 @media (prefers-reduced-motion: no-preference) {
   .drawer-left {
     animation: drawer-left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  /* sans `both` : un transform conservé déplacerait les fenêtres « fixed »
+     ouvertes depuis la fiche */
+  .drawer-right {
+    animation: drawer-right 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .drawer-veil {
     animation: fade-in-veil 0.25s ease-out both;
@@ -229,6 +235,11 @@ body {
 @keyframes drawer-left {
   from {
     transform: translateX(-100%);
+  }
+}
+@keyframes drawer-right {
+  from {
+    transform: translateX(100%);
   }
 }
 @keyframes fade-in-veil {
