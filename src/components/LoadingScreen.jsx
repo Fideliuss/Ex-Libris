@@ -1,4 +1,4 @@
-// Écran de chargement : le logo (livre ouvert) flotte doucement, plutôt
+// Écran de chargement : l'icône de l'application flotte doucement, plutôt
 // qu'un simple "Chargement…" statique.
 export default function LoadingScreen({ fullScreen = true, label = 'Chargement…' }) {
   const content = (
