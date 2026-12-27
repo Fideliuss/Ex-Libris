@@ -174,7 +174,7 @@ Une promotion `develop` vers `main` déclenche un déploiement. On la prépare d
 
 1. Lister les commits et pull requests de `develop` absents de `main` : c'est le périmètre de la promotion.
 2. Vérifier que les changements de base du lot sont déjà appliqués au projet réel.
-3. Choisir le numéro de version (semver) : MINOR s'il y a au moins une vraie fonctionnalité, PATCH s'il n'y a que des corrections.
+3. Choisir le numéro de version (semver) : MAJOR pour une refonte complète de l'interface ou un changement qui casse l'usage, MINOR s'il y a au moins une vraie fonctionnalité, PATCH s'il n'y a que des corrections.
 4. Créer la branche `chore/prepare-vX.Y.Z` depuis un `develop` à jour.
 5. Ajouter l'entrée de `CHANGELOG.md` (historique technique, une section datée par version), si le lot change quelque chose de visible.
 6. Ajouter l'entrée de `src/lib/whatsNew.js` si le lot mérite une annonce : texte pour l'utilisateur, affiché par la fenêtre « Quoi de neuf ». Distinct du changelog.
