@@ -14,9 +14,8 @@ Ex Libris est une application web installable (PWA) de bibliothèque personnelle
 
 ## État
 
-- Version en production : 1.14.1 (2026-12-08).
-- Version 2.0.0 préparée sur `develop`, pas encore déployée : refonte complète de l'interface (#181 à #191), sans changement du schéma de la base.
-- `develop` contient aussi le découpage de la baseline en neuf migrations (#179). La base de production n'a pas encore été alignée sur ce découpage (voir « Suite prévue »).
+- Version en production : 2.0.0 (2026-12-27) : refonte complète de l'interface (#181 à #191), sans changement du schéma de la base.
+- La baseline est découpée en neuf migrations (#179). La base de production n'a pas encore été alignée sur ce découpage (voir « Suite prévue »).
 - Reste à faire par l'utilisateur, connecté : essayer la 2.0 avec ses propres livres et sur un téléphone ; vérifier dans la console l'absence de lignes de la politique de contenu en mode rapport seul, et dans l'onglet Réseau une seule requête `books`. Quand la console est propre, l'en-tête passe en mode appliqué.
 
 ## Interface (2.0)
