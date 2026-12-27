@@ -18,7 +18,7 @@
     Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
     Content-Security-Policy-Report-Only = """\
       default-src 'self'; \
-      script-src 'self' 'sha256-+ff53qCw20zPZgVT5BNY7tt5xg2KAd7mKOQhBiolKXg='; \
+      script-src 'self' 'sha256-hs94p+uf6pAGW1GVrDJGSM9kGWiUWYH/GXgxKEeVGQg='; \
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; \
       font-src 'self' https://fonts.gstatic.com; \
       img-src 'self' data: blob: https:; \
