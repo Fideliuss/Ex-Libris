@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applyFilters,
   averageRating,
   booksFinishedInPeriod,
   breakdownForYear,
+  bucketKey,
+  bucketRange,
+  calendarWindow,
+  chartBuckets,
   computePaceStats,
   computePeriodRange,
-  computeRatingBars,
   countBy,
-  coverWall,
-  latestFinishedByType,
+  isGroupedByYear,
   monthlyFinishedBuckets,
+  ratingGroupIndex,
+  ratingSummary,
+  readingDays,
   scoreForYear,
   statusTotals,
   tagStatistics,
@@ -136,33 +142,6 @@ describe('breakdownForYear', () => {
 
   it('leaves out the types without any book finished this year', () => {
     expect(breakdownForYear([{ type: 'bd', date_finished: '2020-01-01' }], NOW)).toEqual([])
-  })
-})
-
-describe('latestFinishedByType', () => {
-  it('keeps, per type, the book with the most recent finish date', () => {
-    const books = [
-      { id: 'b1', type: 'book', date_finished: '2024-01-01' },
-      { id: 'b2', type: 'book', date_finished: '2025-01-01' },
-      { id: 'm1', type: 'manga', date_finished: '2023-01-01' },
-    ]
-    const result = latestFinishedByType(books)
-    expect(result.map((r) => [r.type, r.book.id])).toEqual([
-      ['book', 'b2'],
-      ['manga', 'm1'],
-    ])
-    expect(result[0].label).toBe('Livre')
-  })
-
-  it('skips unfinished books and types with no finished book', () => {
-    const books = [{ id: 'x', type: 'bd', date_finished: null }, { id: 'y', type: 'comics' }]
-    expect(latestFinishedByType(books)).toEqual([])
-  })
-
-  it('files a book without a type under "book"', () => {
-    const result = latestFinishedByType([{ id: 'z', date_finished: '2024-05-05' }])
-    expect(result).toHaveLength(1)
-    expect(result[0].type).toBe('book')
   })
 })
 
@@ -358,30 +337,6 @@ describe('computePaceStats', () => {
   })
 })
 
-describe('computeRatingBars', () => {
-  it('makes 11 bars, one per half star from 0 to 5', () => {
-    const bars = computeRatingBars([])
-    expect(bars).toHaveLength(11)
-    expect(bars.every((b) => b.count === 0)).toBe(true)
-  })
-
-  it('counts a book in the bar of its rating, an unrated book in the first bar', () => {
-    const bars = computeRatingBars([{ rating: 3.5 }, { rating: 3.5 }, { rating: 5 }, { rating: null }, {}])
-    expect(bars[7].count).toBe(2)
-    expect(bars[10].count).toBe(1)
-    expect(bars[0].count).toBe(2)
-  })
-
-  it('labels only the whole steps and writes the full label in French', () => {
-    const bars = computeRatingBars([])
-    expect(bars[0]).toMatchObject({ shortLabel: '—', fullLabel: 'Non noté' })
-    expect(bars[1]).toMatchObject({ shortLabel: '', fullLabel: '0.5 étoile' })
-    expect(bars[2]).toMatchObject({ shortLabel: '1', fullLabel: '1 étoile' })
-    expect(bars[4]).toMatchObject({ shortLabel: '2', fullLabel: '2 étoiles' })
-    expect(bars[10]).toMatchObject({ shortLabel: '5', fullLabel: '5 étoiles' })
-  })
-})
-
 describe('averageRating', () => {
   it('averages the rated books only', () => {
     expect(averageRating([{ rating: 4 }, { rating: 5 }, { rating: 0 }, { rating: null }, {}])).toBe(4.5)
@@ -393,22 +348,161 @@ describe('averageRating', () => {
   })
 })
 
-describe('coverWall', () => {
-  it('keeps the books with a cover, most recently finished first', () => {
-    const finished = [
-      { id: 'a', cover_url: 'x', date_finished: '2024-01-01' },
-      { id: 'b', cover_url: '', date_finished: '2025-01-01' },
-      { id: 'c', cover_url: 'y', date_finished: '2025-06-01' },
-    ]
-    expect(coverWall(finished).map((b) => b.id)).toEqual(['c', 'a'])
+describe('rating groups', () => {
+  it('puts half stars with their star and unrated books apart', () => {
+    expect(ratingGroupIndex({ rating: 5 })).toBe(0)
+    expect(ratingGroupIndex({ rating: 4.5 })).toBe(1)
+    expect(ratingGroupIndex({ rating: 3 })).toBe(2)
+    expect(ratingGroupIndex({ rating: 0.5 })).toBe(4)
+    expect(ratingGroupIndex({ rating: null })).toBe(5)
+    expect(ratingGroupIndex({})).toBe(5)
   })
 
-  it('does not reorder the list it is given', () => {
-    const finished = [
-      { id: 'a', cover_url: 'x', date_finished: '2024-01-01' },
-      { id: 'c', cover_url: 'y', date_finished: '2025-06-01' },
-    ]
-    coverWall(finished)
-    expect(finished.map((b) => b.id)).toEqual(['a', 'c'])
+  it('keeps the half star detail of each group', () => {
+    const summary = ratingSummary([{ rating: 4 }, { rating: 4.5 }, { rating: 4.5 }, {}])
+    expect(summary[1]).toEqual({
+      label: '4 à 4,5',
+      count: 3,
+      detail: [
+        { value: 4.5, count: 2 },
+        { value: 4, count: 1 },
+      ],
+    })
+    expect(summary[5].count).toBe(1)
+  })
+})
+
+describe('isGroupedByYear', () => {
+  const range = (start, end = NOW) => ({ start, end })
+
+  it('groups by year for the whole history and long custom ranges', () => {
+    expect(isGroupedByYear('all', range(null))).toBe(true)
+    expect(isGroupedByYear('custom', range(null))).toBe(true)
+    expect(isGroupedByYear('custom', range(new Date(2025, 5, 1)))).toBe(true)
+  })
+
+  it('keeps months up to twelve of them', () => {
+    expect(isGroupedByYear('custom', range(new Date(2025, 6, 1)))).toBe(false)
+    expect(isGroupedByYear('year', range(new Date(2026, 0, 1)))).toBe(false)
+    expect(isGroupedByYear('rolling12', range(new Date(2025, 6, 1)))).toBe(false)
+  })
+})
+
+describe('chartBuckets', () => {
+  const books = [{ date_finished: '2024-03-01' }, { date_finished: '2026-02-10' }]
+
+  it('lists every year from the first finished book, empty ones included', () => {
+    const buckets = chartBuckets(books, { start: null, end: NOW }, true)
+    expect(buckets.map((b) => [b.key, b.count])).toEqual([
+      ['2024', 1],
+      ['2025', 0],
+      ['2026', 1],
+    ])
+  })
+
+  it('shows the current year when nothing is finished yet', () => {
+    expect(chartBuckets([], { start: null, end: NOW }, true).map((b) => b.key)).toEqual(['2026'])
+  })
+
+  it('uses the same keys as bucketKey for months', () => {
+    const range = { start: new Date(2026, 0, 1), end: NOW }
+    const buckets = chartBuckets([books[1]], range, false)
+    expect(buckets.find((b) => b.count === 1).key).toBe(bucketKey(books[1], false))
+  })
+})
+
+describe('bucketRange', () => {
+  const period = { start: new Date(2026, 0, 1), end: NOW }
+
+  it('covers the whole month, cut at the end of the period', () => {
+    expect(bucketRange('2026-1', period)).toEqual({
+      start: new Date(2026, 1, 1),
+      end: new Date(2026, 1, 28),
+    })
+    expect(bucketRange('2026-5', period).end).toEqual(NOW)
+  })
+
+  it('covers a year, cut at the start of the period', () => {
+    expect(bucketRange('2026', { start: new Date(2026, 2, 1), end: NOW }).start).toEqual(
+      new Date(2026, 2, 1),
+    )
+  })
+})
+
+describe('applyFilters', () => {
+  const books = [
+    { date_finished: '2026-01-05', type: 'manga', rating: 5 },
+    { date_finished: '2026-02-05', rating: 4 },
+    { date_finished: '2026-02-20', type: 'manga' },
+  ]
+  const none = { bucket: null, type: null, rating: null }
+
+  it('combines the clicked filters', () => {
+    expect(applyFilters(books, { ...none, bucket: '2026-1', type: 'manga' }, false)).toEqual([
+      books[2],
+    ])
+    expect(applyFilters(books, { ...none, rating: 0 }, false)).toEqual([books[0]])
+  })
+
+  it('counts a book without type as a book', () => {
+    expect(applyFilters(books, { ...none, type: 'book' }, false)).toEqual([books[1]])
+  })
+
+  it('can ignore the filter of the chart being drawn', () => {
+    const filters = { ...none, bucket: '2026-0', type: 'manga' }
+    expect(applyFilters(books, filters, false, 'bucket')).toEqual([books[0], books[2]])
+  })
+})
+
+describe('calendarWindow', () => {
+  const end = NOW
+
+  it('shows the calendar year for the current year', () => {
+    expect(calendarWindow('year', { start: new Date(2026, 0, 1), end })).toEqual({
+      start: new Date(2026, 0, 1),
+      end: new Date(2026, 11, 31),
+    })
+  })
+
+  it('shows the last weeks of a long period and the whole of a short one', () => {
+    expect(calendarWindow('all', { start: null, end }).start).toEqual(new Date(2025, 5, 16))
+    const short = { start: new Date(2026, 4, 1), end }
+    expect(calendarWindow('custom', short).start).toEqual(new Date(2026, 4, 1))
+  })
+})
+
+describe('readingDays', () => {
+  const window = { start: new Date(2026, 0, 1), end: new Date(2026, 11, 31) }
+
+  it('counts every day between start and finish, overlaps added', () => {
+    const days = readingDays(
+      [
+        { date_started: '2026-03-01', date_finished: '2026-03-03' },
+        { date_started: '2026-03-03', date_finished: '2026-03-04' },
+      ],
+      window,
+    )
+    expect([...days]).toEqual([
+      ['2026-03-01', 1],
+      ['2026-03-02', 1],
+      ['2026-03-03', 2],
+      ['2026-03-04', 1],
+    ])
+  })
+
+  it('keeps only the finish day without a usable start date', () => {
+    const days = readingDays(
+      [
+        { date_finished: '2026-03-10' },
+        { date_started: '2026-04-20', date_finished: '2026-04-02' },
+      ],
+      window,
+    )
+    expect([...days.keys()]).toEqual(['2026-03-10', '2026-04-02'])
+  })
+
+  it('cuts a reading that began before the window', () => {
+    const days = readingDays([{ date_started: '2020-01-01', date_finished: '2026-01-02' }], window)
+    expect([...days.keys()]).toEqual(['2026-01-01', '2026-01-02'])
   })
 })
