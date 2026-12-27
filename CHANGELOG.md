@@ -9,6 +9,29 @@ l'app. Pour le pop-up "Quoi de neuf" vu par l'utilisateur, voir
 `src/lib/whatsNew.js`, à tenir à jour en parallèle (voir CONTRIBUTING.md,
 section « Livrer vers main »).
 
+## 2.0.0 (2026-12-27)
+
+Complete redesign of the interface. No change to the data or to the database schema.
+
+### Features
+
+* new color and type theme, new logo, and a top navigation bar shared by every page ([#181](https://github.com/Fideliuss/Ex-Libris/pull/181), [#182](https://github.com/Fideliuss/Ex-Libris/pull/182), [#183](https://github.com/Fideliuss/Ex-Libris/pull/183))
+* the collection uses the full width, with the filters in a left drawer ([#184](https://github.com/Fideliuss/Ex-Libris/pull/184))
+* covers keep their real format, books without a cover get a "collection blanche" cover, each status has its own sign and the selected book is outlined in its status color ([#185](https://github.com/Fideliuss/Ex-Libris/pull/185))
+* a book opens in a right drawer above the current page, closed by a click on empty space ([#186](https://github.com/Fideliuss/Ex-Libris/pull/186), [#188](https://github.com/Fideliuss/Ex-Libris/pull/188))
+* redesigned book sheet: the series on a shelf with a pull-out animation between volumes, and a reading journey ([#189](https://github.com/Fideliuss/Ex-Libris/pull/189))
+* adding and editing a book happen in the same drawer, with a live preview and a confirmation before leaving unsaved changes ([#190](https://github.com/Fideliuss/Ex-Libris/pull/190))
+* the statistics page is a reading dashboard: animated figures, click-to-filter by month, type or rating, flipping covers, a reading-days calendar, and the rankings in their own view; the period now defaults to the current year, and the latest-book-per-type block and the donut chart are gone ([#191](https://github.com/Fideliuss/Ex-Libris/pull/191))
+
+### Bug Fixes
+
+* the collection filters are kept when moving between pages ([#187](https://github.com/Fideliuss/Ex-Libris/pull/187))
+
+### Internal
+
+* database: the baseline is split into one migration per domain, with the same schema; nothing to apply to run this release ([#179](https://github.com/Fideliuss/Ex-Libris/pull/179))
+* documentation aligned with the incremental migration workflow ([#180](https://github.com/Fideliuss/Ex-Libris/pull/180))
+
 ## 1.14.1 (2026-12-08)
 
 ### Bug Fixes
