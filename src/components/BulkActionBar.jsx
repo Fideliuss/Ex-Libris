@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { BOOK_TYPES } from '../lib/bookTypes'
 import { STATUS_LABELS } from '../lib/statusLabels'
-import { inputClass, dangerOutlineButtonClass, backLinkClass } from '../lib/ui'
+import { inputClass, dangerOutlineButtonClass, toolButtonClass } from '../lib/ui'
 import TagMultiSelect from './TagMultiSelect'
+import { CloseIcon } from './Icons'
 import SuggestInput from './SuggestInput'
 import EditionCheckboxes from './EditionCheckboxes'
 import InlineConfirm from './InlineConfirm'
 
 const bulkInputClass =
-  'rounded-sm border border-ink/20 bg-surface px-2 py-1.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library'
+  'rounded-sm border border-ink/20 bg-surface px-2 py-1.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
 // Un seul champ à la fois plutôt qu'un contrôle par champ en permanence :
 // avec Éditeur/Collection/Édition/Univers/Date d'achat en plus de
@@ -74,7 +75,7 @@ export default function BulkActionBar({
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-40 bg-card border-t border-ink/15 shadow-lg">
-      <div className="max-w-5xl mx-auto p-4 space-y-3">
+      <div className="px-6 lg:px-8 py-4 space-y-3">
         {error && (
           <p role="alert" className="text-sm text-stamp">
             {error}
@@ -159,7 +160,7 @@ export default function BulkActionBar({
               type="button"
               onClick={() => onApplyField(field, value)}
               disabled={disabled}
-              className="text-sm px-3 py-1.5 rounded-sm border border-library text-library hover:bg-library-fill hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-library disabled:opacity-60"
+              className="text-sm px-3.5 py-1.5 rounded-full border border-accent text-accent hover:bg-accent hover:text-on-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
             >
               Appliquer
             </button>
@@ -170,7 +171,7 @@ export default function BulkActionBar({
                 onClick={() => onApplyField(field, field === 'edition' ? [] : '')}
                 disabled={disabled}
                 title="Vider ce champ sur les livres sélectionnés"
-                className={`text-sm px-3 py-1.5 rounded-sm ${dangerOutlineButtonClass}`}
+                className={`text-sm px-3 py-1.5 rounded-full ${dangerOutlineButtonClass}`}
               >
                 Retirer
               </button>
@@ -180,7 +181,7 @@ export default function BulkActionBar({
               type="button"
               onClick={() => setConfirmingDelete(true)}
               disabled={disabled}
-              className={`text-sm px-3 py-1.5 rounded-sm ${dangerOutlineButtonClass}`}
+              className={`text-sm px-3 py-1.5 rounded-full ${dangerOutlineButtonClass}`}
             >
               Supprimer
             </button>
@@ -188,8 +189,9 @@ export default function BulkActionBar({
             <button
               type="button"
               onClick={onCancel}
-              className={`ml-auto ${backLinkClass}`}
+              className={`ml-auto ${toolButtonClass}`}
             >
+              <CloseIcon />
               Fermer
             </button>
           </div>
@@ -201,7 +203,7 @@ export default function BulkActionBar({
               onChange={(e) => setTagDraft(e.target.value)}
               placeholder="Ajouter un tag…"
               aria-label="Tag à ajouter"
-              className="rounded-sm border border-ink/20 bg-surface px-2 py-1.5 text-sm w-36 focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
+              className="rounded-sm border border-ink/20 bg-surface px-2 py-1.5 text-sm w-36 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             />
             <button
               type="button"
@@ -210,7 +212,7 @@ export default function BulkActionBar({
                 setTagDraft('')
               }}
               disabled={disabled || !tagDraft.trim()}
-              className="text-sm px-3 py-1.5 rounded-sm border border-library text-library hover:bg-library-fill hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-library disabled:opacity-60"
+              className="text-sm px-3.5 py-1.5 rounded-full border border-accent text-accent hover:bg-accent hover:text-on-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
             >
               Ajouter le tag
             </button>
@@ -231,7 +233,7 @@ export default function BulkActionBar({
                   setTagsToRemove([])
                 }}
                 disabled={disabled || tagsToRemove.length === 0}
-                className={`text-sm px-3 py-1.5 rounded-sm ${dangerOutlineButtonClass}`}
+                className={`text-sm px-3 py-1.5 rounded-full ${dangerOutlineButtonClass}`}
               >
                 Retirer le{tagsToRemove.length > 1 ? 's' : ''} tag{tagsToRemove.length > 1 ? 's' : ''}
               </button>

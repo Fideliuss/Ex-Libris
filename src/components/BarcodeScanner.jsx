@@ -73,7 +73,12 @@ export default function BarcodeScanner({ onDetected, onClose }) {
   }, [onDetected])
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/90 flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Scanner un code-barres"
+      className="fixed inset-0 z-50 bg-ink/90 flex items-center justify-center p-4"
+    >
       <div
         ref={containerRef}
         className="bg-card rounded-sm shadow-lg max-w-sm w-full p-4"
@@ -84,7 +89,7 @@ export default function BarcodeScanner({ onDetected, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Fermer le scanner"
-            className="text-ink/70 hover:text-stamp text-2xl leading-none px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+            className="text-ink/70 hover:text-stamp text-2xl leading-none px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
           >
             ×
           </button>
@@ -98,7 +103,7 @@ export default function BarcodeScanner({ onDetected, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className={`rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}
+              className={`rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
             >
               Saisir l'ISBN manuellement
             </button>

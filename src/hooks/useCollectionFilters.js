@@ -20,6 +20,14 @@ const FILTER_NAMES = Object.keys(PARAM_BY_FILTER)
 // Tout ce que "Réinitialiser les filtres" efface (ni le tri ni l'onglet).
 const RESET_PARAMS = ['tag', ...Object.values(PARAM_BY_FILTER)]
 
+// La même URL sans les filtres : onglet, tri et sens sont conservés.
+export function withoutFilters(search) {
+  const params = new URLSearchParams(search)
+  for (const key of RESET_PARAMS) params.delete(key)
+  const query = params.toString()
+  return query ? `?${query}` : ''
+}
+
 function sortStorageKey(userId) {
   return `exlibris:${userId ?? 'anon'}:collectionSort`
 }

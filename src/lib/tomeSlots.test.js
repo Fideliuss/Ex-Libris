@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GAP_COLLAPSE_THRESHOLD, buildTomeSlots } from './tomeSlots'
+import { GAP_COLLAPSE_THRESHOLD, buildShelf, buildTomeSlots, sortSiblings } from './tomeSlots'
 
 const owned = (index) => ({ id: `id${index}`, series_index: index, status: 'read' })
 const types = (slots) => slots.map((s) => s.type)
@@ -116,5 +116,38 @@ describe('buildTomeSlots with off-series books', () => {
 
   it('still ignores a regular book without a volume number', () => {
     expect(buildTomeSlots([{ id: 'x', series_index: null, status: 'read', is_off_series: false }])).toEqual([])
+  })
+})
+
+describe('buildShelf', () => {
+  const slots = buildTomeSlots([owned(1), owned(2), owned(4)])
+
+  it('puts the open book in the place of its volume', () => {
+    const shelf = buildShelf(slots, { id: 'id2', series_index: 2 })
+    expect(types(shelf)).toEqual(['owned', 'current', 'gap', 'owned'])
+  })
+
+  it('takes the place of the same volume when another copy holds it', () => {
+    const shelf = buildShelf(slots, { id: 'copy', series_index: 4 })
+    expect(types(shelf)).toEqual(['owned', 'owned', 'gap', 'current'])
+  })
+
+  it('comes first when the book has no place in the row', () => {
+    const shelf = buildShelf(slots, { id: 'x', series_index: null })
+    expect(types(shelf)).toEqual(['current', 'owned', 'owned', 'gap', 'owned'])
+    expect(buildShelf([], { id: 'x' })).toEqual([{ type: 'current' }])
+  })
+})
+
+describe('sortSiblings', () => {
+  it('orders volumes then off-series books, unnumbered ones last', () => {
+    const books = [
+      { id: 'hs', series_index: 1, is_off_series: true },
+      { id: 'none', series_index: null },
+      { id: 't2', series_index: 2 },
+      { id: 't1', series_index: 1, is_off_series: false },
+    ]
+    expect(sortSiblings(books).map((b) => b.id)).toEqual(['t1', 't2', 'none', 'hs'])
+    expect(books[0].id).toBe('hs')
   })
 })

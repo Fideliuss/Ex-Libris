@@ -9,6 +9,17 @@
 // prend du recul sur tout ce qui vient d'être livré d'un coup.
 export const WHATS_NEW = [
   {
+    id: '2026-12-version-2',
+    title: 'Ex Libris 2.0 : une interface toute neuve',
+    items: [
+      'Nouvelle allure : nouvelles couleurs, nouveau logo, menu en haut et des pages qui occupent toute la largeur de l’écran.',
+      'Les couvertures s’affichent au format réel, avec un signe par état (Lu, En cours, PAL, Wishlist). Les filtres de la Collection s’ouvrent dans un volet à gauche.',
+      'La fiche d’un livre s’ouvre dans un volet à droite, avec sa série posée sur une étagère et ton parcours de lecture.',
+      'Ajouter et modifier un livre se fait aussi dans ce volet, qui te prévient avant de perdre une saisie.',
+      'Les statistiques deviennent un tableau de bord : clique sur un mois, un type ou une note pour filtrer, et retourne les couvertures de tes dernières lectures.',
+    ],
+  },
+  {
     id: '2026-10-off-series',
     title: 'Les hors-séries',
     items: [

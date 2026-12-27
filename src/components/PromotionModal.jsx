@@ -145,7 +145,7 @@ export default function PromotionModal({ vm, onClose }) {
       <button
         type="button"
         onClick={onClose}
-        className={`rounded-sm px-6 py-2 text-sm ${primaryButtonClass}`}
+        className={`rounded-full px-6 py-2 text-sm ${primaryButtonClass}`}
       >
         {actionLabel ?? 'Continuer'}
       </button>

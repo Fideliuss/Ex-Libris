@@ -26,3 +26,12 @@ export const STATUS_BADGE_CLASS = {
   reading: 'bg-reading text-white',
   read: 'bg-read text-white',
 }
+
+// Contour d'une couverture sélectionnée. Teintes dédiées pour rester visibles
+// sur fond sombre (voir --color-ring-* dans index.css).
+export const STATUS_OUTLINE_CLASS = {
+  wishlist: 'outline-wishlist',
+  'to-read': 'outline-ring-toread',
+  reading: 'outline-ring-reading',
+  read: 'outline-library',
+}

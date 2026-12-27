@@ -9,8 +9,8 @@ function labelFor(member, currentUserId) {
 // Bascule "Mon Ex Libris / celui d'un membre du foyer" en un seul badge
 // déroulant, plutôt que des pastilles côte à côte (ancien HouseholdTabs,
 // retiré : ne passait pas bien à l'échelle avec beaucoup de membres).
-// Utilisé uniformément sur Collection/Stats/Succès. members inclut le
-// membre courant.
+// Placé dans la barre du haut, à droite : la liste s'aligne donc sur son bord
+// droit. members inclut le membre courant.
 export default function HouseholdSwitchBadge({ members, selectedId, onSelect, currentUserId }) {
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
@@ -42,7 +42,7 @@ export default function HouseholdSwitchBadge({ members, selectedId, onSelect, cu
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`flex items-center gap-1.5 rounded-sm px-3 py-2 text-sm ${secondaryButtonClass}`}
+        className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm ${secondaryButtonClass}`}
       >
         {current ? labelFor(current, currentUserId) : 'Mon Ex Libris'}
         <span aria-hidden="true" className="text-xs">
@@ -53,7 +53,7 @@ export default function HouseholdSwitchBadge({ members, selectedId, onSelect, cu
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 top-full mt-1 w-52 max-h-64 overflow-y-auto rounded-sm border border-ink/10 bg-card shadow-sm py-1 z-30"
+          className="absolute right-0 top-full mt-1 w-52 max-h-64 overflow-y-auto rounded-sm border border-ink/10 bg-card shadow-sm py-1 z-30"
         >
           {members.map((m) => (
             <button
@@ -65,8 +65,8 @@ export default function HouseholdSwitchBadge({ members, selectedId, onSelect, cu
                 onSelect(m.userId)
                 setOpen(false)
               }}
-              className={`block w-full text-left px-3 py-2 text-sm focus:outline-none focus-visible:bg-paper ${
-                m.userId === selectedId ? 'text-library font-medium' : 'text-ink/70 hover:bg-paper hover:text-ink'
+              className={`block w-full text-left px-3 py-2 text-sm focus:outline-none focus-visible:bg-ink/5 ${
+                m.userId === selectedId ? 'text-accent font-medium' : 'text-ink/70 hover:bg-ink/5 hover:text-ink'
               }`}
             >
               {labelFor(m, currentUserId)}

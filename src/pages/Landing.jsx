@@ -8,6 +8,7 @@ import { STRINGS } from '../lib/landingStrings'
 import BookCoverPlaceholder from '../components/BookCoverPlaceholder'
 import { STATUS_LABELS } from '../lib/statusLabels'
 import { primaryButtonClass } from '../lib/ui'
+import Logo from '../components/Logo'
 import { TIER_METAL, SEAL_WAX } from '../lib/achievementVisuals'
 
 const LANG_STORAGE_KEY = 'landing-lang'
@@ -56,8 +57,7 @@ function Nav() {
     <header className="sticky top-0 z-20 bg-paper/80 backdrop-blur border-b border-ink/10">
       <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
         <a href="#top" className="flex items-center gap-2">
-          <img src="/favicon.svg" alt="" className="w-6 h-6" />
-          <span className="font-serif text-lg font-semibold">Ex Libris</span>
+          <Logo markClass="w-7 h-7" textClass="text-xl" />
         </a>
         <nav className="hidden sm:flex items-center gap-6 text-sm text-ink/70">
           <a href="#features" className="hover:text-ink">
@@ -69,7 +69,7 @@ function Nav() {
         </nav>
         <div className="flex items-center gap-3">
           <LangSwitch />
-          <LoginCta className={`rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}>
+          <LoginCta className={`rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}>
             {t.nav.login}
           </LoginCta>
         </div>
@@ -91,9 +91,9 @@ function LangSwitch() {
         onClick={() => setLang('fr')}
         aria-pressed={lang === 'fr'}
         title="Français"
-        className={`px-2 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
+        className={`px-2 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           lang === 'fr'
-            ? 'bg-library-fill text-white'
+            ? 'bg-accent text-on-accent'
             : 'text-ink/70 hover:text-ink'
         }`}
       >
@@ -104,9 +104,9 @@ function LangSwitch() {
         onClick={() => setLang('en')}
         aria-pressed={lang === 'en'}
         title="English"
-        className={`px-2 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
+        className={`px-2 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           lang === 'en'
-            ? 'bg-library-fill text-white'
+            ? 'bg-accent text-on-accent'
             : 'text-ink/70 hover:text-ink'
         }`}
       >
@@ -138,7 +138,7 @@ function Hero() {
   return (
     <section id="top" className="relative z-10 min-h-[70vh] flex items-center justify-center py-20">
       <div className="hero-in max-w-2xl mx-6 px-8 py-10 text-center bg-paper/85 backdrop-blur-sm rounded-2xl shadow-xl">
-        <p className="hero-in font-mono text-xs tracking-widest text-library uppercase mb-4">
+        <p className="hero-in font-mono text-xs tracking-widest text-accent uppercase mb-4">
           {t.hero.eyebrow}
         </p>
         <h1
@@ -156,7 +156,7 @@ function Hero() {
           {t.hero.subtitle}
         </p>
         <div className="hero-in mt-8" style={{ animationDelay: '240ms' }}>
-          <LoginCta className={`inline-block rounded-sm px-6 py-3 ${primaryButtonClass}`}>
+          <LoginCta className={`inline-block rounded-full px-6 py-3 ${primaryButtonClass}`}>
             {t.hero.cta}
           </LoginCta>
         </div>
@@ -387,7 +387,7 @@ function Features() {
                   role="tab"
                   aria-selected={active === i}
                   className={`shrink-0 text-left rounded-xl px-4 py-3 text-sm font-medium whitespace-nowrap sm:whitespace-normal ${
-                    active === i ? 'bg-library-fill text-white' : 'text-ink/70'
+                    active === i ? 'bg-accent text-on-accent' : 'text-ink/70'
                   }`}
                 >
                   {f.title}
@@ -399,8 +399,8 @@ function Features() {
                   role="tab"
                   aria-selected={active === i}
                   onClick={() => setActive(i)}
-                  className={`shrink-0 text-left rounded-xl px-4 py-3 text-sm font-medium whitespace-nowrap sm:whitespace-normal focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
-                    active === i ? 'bg-library-fill text-white' : 'text-ink/70 hover:bg-card'
+                  className={`shrink-0 text-left rounded-xl px-4 py-3 text-sm font-medium whitespace-nowrap sm:whitespace-normal focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    active === i ? 'bg-accent text-on-accent' : 'text-ink/70 hover:bg-card'
                   }`}
                 >
                   {f.title}
@@ -454,7 +454,7 @@ function HowItWorks() {
         <div className="grid sm:grid-cols-3 gap-8">
           {t.steps.map((s, i) => (
             <Reveal key={s.title} delay={i * 100} className="text-center">
-              <div className="mx-auto w-10 h-10 rounded-full bg-library-fill text-white font-mono flex items-center justify-center mb-4">
+              <div className="mx-auto w-10 h-10 rounded-full bg-accent text-on-accent font-mono flex items-center justify-center mb-4">
                 {i + 1}
               </div>
               <h3 className="font-serif text-lg mb-2">{s.title}</h3>
@@ -494,7 +494,7 @@ function BillingToggle({ billing, onChange, labels }) {
       >
         <span
           aria-hidden="true"
-          className="absolute inset-y-1 rounded-full bg-library-fill transition-all duration-200 ease-out"
+          className="absolute inset-y-1 rounded-full bg-accent transition-all duration-200 ease-out"
           style={{ left: highlight.left, width: highlight.width }}
         />
         <button
@@ -504,7 +504,7 @@ function BillingToggle({ billing, onChange, labels }) {
           aria-selected={!isAnnual}
           onClick={() => onChange('monthly')}
           className={`relative z-10 rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-            isAnnual ? 'text-ink/70' : 'text-white'
+            isAnnual ? 'text-ink/70' : 'text-on-accent'
           }`}
         >
           {labels.monthly}
@@ -516,13 +516,13 @@ function BillingToggle({ billing, onChange, labels }) {
           aria-selected={isAnnual}
           onClick={() => onChange('annual')}
           className={`relative z-10 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-            isAnnual ? 'text-white' : 'text-ink/70'
+            isAnnual ? 'text-on-accent' : 'text-ink/70'
           }`}
         >
           {labels.annual}
           <span
             className={`rounded-full text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 ${
-              isAnnual ? 'bg-white/20 text-white' : 'bg-brass-fill text-white'
+              isAnnual ? 'bg-on-accent/20 text-on-accent' : 'bg-brass-fill text-white'
             }`}
           >
             {labels.save}
@@ -660,7 +660,7 @@ function FinalCta() {
     <section className="relative z-10 max-w-5xl mx-auto px-6 py-20 text-center">
       <Reveal>
         <h2 className="font-serif text-3xl font-semibold mb-4">{t.finalCtaTitle}</h2>
-        <LoginCta className={`inline-block rounded-sm px-6 py-3 ${primaryButtonClass}`}>
+        <LoginCta className={`inline-block rounded-full px-6 py-3 ${primaryButtonClass}`}>
           {t.hero.cta}
         </LoginCta>
       </Reveal>

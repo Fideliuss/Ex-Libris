@@ -17,7 +17,7 @@ class ErrorBoundaryImpl extends Component {
     if (this.state.error) {
       return (
         <div className="min-h-svh flex items-center justify-center p-6">
-          <div className="max-w-sm w-full bg-card border-t-4 border-dashed border-stamp rounded-sm shadow-sm p-8 text-center">
+          <div className="max-w-sm w-full bg-card border border-ink/10 rounded-sm shadow-sm p-8 text-center">
             <h1 className="font-serif text-2xl font-semibold mb-2">
               Une erreur est survenue
             </h1>
@@ -27,7 +27,7 @@ class ErrorBoundaryImpl extends Component {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className={`rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}
+              className={`rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
             >
               Recharger
             </button>
@@ -54,7 +54,7 @@ class ErrorBoundaryImpl extends Component {
 // provider qui doit tenir sur plusieurs pages.
 export default function ErrorBoundary({ children }) {
   const location = useLocation()
-  return (
-    <ErrorBoundaryImpl key={location.pathname}>{children}</ErrorBoundaryImpl>
-  )
+  // fiche en volet : la page affichée reste celle de derrière, ne pas la remonter
+  const page = location.state?.background?.pathname ?? location.pathname
+  return <ErrorBoundaryImpl key={page}>{children}</ErrorBoundaryImpl>
 }

@@ -19,7 +19,7 @@ function applyTheme(theme) {
 function updateThemeColorMeta(isDark) {
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', isDark ? '#161310' : '#eae1cb')
+    ?.setAttribute('content', isDark ? '#141416' : '#fcfcfb')
 }
 
 // 'light' | 'dark' | 'system'. La préférence système est gérée en pur CSS

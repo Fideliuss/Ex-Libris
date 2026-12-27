@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useCollectionFilters } from '../hooks/useCollectionFilters'
-import { useSignOut } from '../hooks/useSignOut'
 import { useAuth } from '../hooks/useAuth'
 import { bulkDeleteBooks, bulkSetField, bulkUpdateBooks } from '../lib/books'
 import { isBookIncomplete } from '../lib/bookCompleteness'
@@ -10,24 +9,19 @@ import { SORT_OPTIONS, groupKeyFor } from '../lib/collectionSort'
 import { sortedUnique } from '../lib/text'
 import { nullIfEmpty } from '../lib/bookPayload'
 import { useHouseholdBooks } from '../hooks/useHouseholdBooks'
+import { useDrawerLink } from '../hooks/useOpenBookId'
 import { describeError } from '../lib/errors'
 import BookCard from '../components/BookCard'
 import CollectionFilters from '../components/CollectionFilters'
 import BulkActionBar from '../components/BulkActionBar'
-import HouseholdSwitchBadge from '../components/HouseholdSwitchBadge'
-import TabBar from '../components/TabBar'
 import LoadingScreen from '../components/LoadingScreen'
+import Modal from '../components/Modal'
+import { CloseIcon, ResetIcon, SelectIcon, SlidersIcon, ChevronIcon, SortIcon } from '../components/Icons'
 import EmptyState from '../components/EmptyState'
 import AlphabetIndex from '../components/AlphabetIndex'
-import {
-  STATUS_LABELS,
-  STATUS_BADGE_CLASS,
-  STATUS_BORDER_CLASS,
-  STATUS_ORDER,
-} from '../lib/statusLabels'
 import { prefersReducedMotion } from '../lib/motion'
 import { safeSession } from '../lib/safeStorage'
-import { primaryButtonClass, secondaryButtonClass, labelClass } from '../lib/ui'
+import { primaryButtonClass, secondaryButtonClass, toolButtonClass, labelClass } from '../lib/ui'
 
 const SORT_GROUPS = [
   { label: 'Alphabétique', keys: ['title', 'author'] },
@@ -37,13 +31,14 @@ const SORT_GROUPS = [
 
 const SCROLL_KEY = 'exlibris:collectionScroll'
 
+const TAB_TITLES = { collection: 'Collection', wishlist: 'Wishlist', todo: 'À compléter' }
+
 export default function Collection() {
+  const drawerLink = useDrawerLink()
   const { user } = useAuth()
-  const { members, ownerId, isMine, books, loading, error, refresh, setOwnerId } =
-    useHouseholdBooks()
+  const { members, ownerId, isMine, books, loading, error, refresh } = useHouseholdBooks()
   const selectedMember = members.find((m) => m.userId === ownerId)
   const selectedLabel = selectedMember?.displayName ?? selectedMember?.email
-  const handleSignOut = useSignOut()
 
   const {
     filters,
@@ -57,20 +52,28 @@ export default function Collection() {
     direction,
     toggleDirection,
     collectionTab,
-    setCollectionTab: setTab,
+    setCollectionTab,
   } = useCollectionFilters(user?.id)
   const { search, selectedTags, publisher, author, collection, edition, series, universe, type, status } =
     filters
 
-  function setCollectionTab(next) {
-    setTab(next)
-    exitSelectionMode()
-  }
+  // Les filtres s'ouvrent en volet par-dessus la grille, qui se met à jour
+  // derrière lui.
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   const [selectionMode, setSelectionMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [bulkWorking, setBulkWorking] = useState(false)
   const [bulkError, setBulkError] = useState(null)
+
+  // Changer d'onglet ou de bibliothèque (depuis la barre du haut) abandonne la
+  // sélection en cours : elle porte sur des livres qui ne sont plus affichés.
+  const viewKey = `${ownerId}:${collectionTab}`
+  const [selectionView, setSelectionView] = useState(viewKey)
+  if (selectionView !== viewKey) {
+    setSelectionView(viewKey)
+    exitSelectionMode()
+  }
 
   // Retrouve la position de scroll en revenant d'une fiche livre, plutôt que
   // de repartir en haut de la page à chaque retour. Sauvegardée en continu
@@ -158,18 +161,28 @@ export default function Collection() {
     return direction === 'desc' ? (a, b) => -compare(a, b) : compare
   }, [sort, direction])
 
+  const tabBooks =
+    collectionTab === 'wishlist'
+      ? wishlistBooks
+      : collectionTab === 'todo'
+        ? incompleteBooks
+        : collectionBooks
+
+  // Nombre de livres de l'onglet par type, les autres filtres appliqués.
+  const typeCounts = useMemo(() => {
+    const counts = {}
+    for (const book of tabBooks) {
+      if (bookMatchesFilters(book, filters, 'type')) counts[book.type] = (counts[book.type] ?? 0) + 1
+    }
+    return counts
+  }, [tabBooks, filters])
+
   const filteredBooks = useMemo(() => {
-    const pool =
-      collectionTab === 'wishlist'
-        ? wishlistBooks
-        : collectionTab === 'todo'
-          ? incompleteBooks
-          : collectionBooks
     // Aucune exclusion : la liste réellement affichée respecte tous les
     // filtres actifs, contrairement aux listes d'options ci-dessus qui en
     // excluent chacune un pour rester choisissables.
-    return pool.filter((book) => bookMatchesFilters(book, filters, null))
-  }, [collectionTab, collectionBooks, wishlistBooks, incompleteBooks, filters])
+    return tabBooks.filter((book) => bookMatchesFilters(book, filters, null))
+  }, [tabBooks, filters])
 
   const sortedBooks = useMemo(
     () => [...filteredBooks].sort(effectiveCompare),
@@ -177,6 +190,14 @@ export default function Collection() {
   )
 
   const visibleBooks = sortedBooks
+
+  // Ordre affiché, lu par une carte au moment d'ouvrir le volet. Par référence
+  // pour ne pas re-rendre toute la grille à chaque changement de liste.
+  const orderRef = useRef([])
+  useEffect(() => {
+    orderRef.current = visibleBooks.map((b) => b.id)
+  }, [visibleBooks])
+  const getOrder = useCallback(() => orderRef.current, [])
 
   // Une entrée "header" avant chaque nouveau groupe (lettre/mois/statut),
   // ou juste les livres si le tri actif ne se groupe pas (note, tome).
@@ -224,9 +245,12 @@ export default function Collection() {
       ticking = true
       requestAnimationFrame(() => {
         let current = null
+        // Sous la barre du haut quand elle reste à l'écran.
+        const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
+        const threshold = Math.max(96, headerBottom + 32)
         for (const letter of letters) {
           const el = document.getElementById(`h-${letter}`)
-          if (el && el.getBoundingClientRect().top <= 96) {
+          if (el && el.getBoundingClientRect().top <= threshold) {
             current = letter
           } else {
             break
@@ -262,12 +286,6 @@ export default function Collection() {
     const otherPool = collectionTab === 'collection' ? wishlistBooks : collectionBooks
     return otherPool.filter((b) => bookMatchesFilters(b, filters, null)).length
   }, [collectionTab, filteredBooks, wishlistBooks, collectionBooks, filters])
-
-  function switchView(memberId) {
-    setOwnerId(memberId)
-    resetFilters()
-    exitSelectionMode()
-  }
 
   // Références stables : BookCard est mémoïsé, des callbacks recréés à chaque
   // render annuleraient ce gain (cocher une carte re-rendrait toute la grille).
@@ -363,163 +381,158 @@ export default function Collection() {
     )
   }
 
+  const hasBooks = !loading && !error && books.length > 0
+  const activeFilterCount =
+    [publisher, author, collection, edition, series, universe, type, status].filter(Boolean)
+      .length + (selectedTags.length > 0 ? 1 : 0)
+  const hasLetters = Boolean(availableLetters?.size)
+
+  const filterPanel = (
+    <CollectionFilters
+      showStatus={collectionTab === 'collection'}
+      status={status}
+      onStatusChange={setFilter.status}
+      statusCounts={statusCounts}
+      type={type}
+      onTypeChange={setFilter.type}
+      typeCounts={typeCounts}
+      selectedTags={selectedTags}
+      onSelectedTagsChange={setSelectedTags}
+      tags={tags}
+      publisher={publisher}
+      onPublisherChange={setFilter.publisher}
+      publishers={publishers}
+      author={author}
+      onAuthorChange={setFilter.author}
+      authors={authors}
+      collection={collection}
+      onCollectionChange={setFilter.collection}
+      collections={collections}
+      edition={edition}
+      onEditionChange={setFilter.edition}
+      editions={editions}
+      series={series}
+      onSeriesChange={setSeries}
+      seriesList={seriesList}
+      universe={universe}
+      onUniverseChange={setFilter.universe}
+      universeList={universeList}
+      hasActiveFilters={hasActiveFilters}
+      onReset={resetFilters}
+    />
+  )
+
   return (
-    <div className={`min-h-svh ${selectionMode ? 'pb-40' : 'pb-24'}`}>
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between max-w-5xl mx-auto p-6 gap-4">
-        <Link
-          to="/"
-          className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
-        >
-          <img src="/favicon.svg" alt="" className="w-7 h-7" />
-          <span className="font-serif text-xl font-semibold">Ex Libris</span>
-        </Link>
-        <div className="flex items-start gap-2 w-full sm:w-auto">
-          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-            {members.length > 1 && (
-              <HouseholdSwitchBadge
-                members={members}
-                selectedId={ownerId}
-                onSelect={switchView}
-                currentUserId={user.id}
-              />
-            )}
-            <Link
-              to="/stats"
-              className={`rounded-sm px-3 py-2 text-sm ${secondaryButtonClass}`}
-            >
-              Statistiques
-            </Link>
-            <Link
-              to="/succes"
-              className={`rounded-sm px-3 py-2 text-sm ${secondaryButtonClass}`}
-            >
-              Succès
-            </Link>
-          </div>
-          <div className="relative group shrink-0">
-            <Link
-              to="/account"
-              title={user?.email}
-              aria-label="Mon compte"
-              className="w-9 h-9 rounded-full bg-library-fill text-white font-mono text-sm flex items-center justify-center hover:bg-library-fill/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-library focus-visible:ring-offset-2"
-            >
-              {user?.email?.[0]?.toUpperCase() ?? '?'}
-            </Link>
-            <div className="absolute right-0 top-full pt-1 w-40 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity z-30">
-              <div className="rounded-sm border border-ink/10 bg-card shadow-sm py-1">
-                <Link
-                  to="/account"
-                  className="block px-3 py-2 text-sm text-ink/70 hover:bg-paper hover:text-ink focus:outline-none focus-visible:bg-paper"
-                >
-                  Mon compte
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="block w-full text-left px-3 py-2 text-sm text-ink/70 hover:bg-paper hover:text-stamp focus:outline-none focus-visible:bg-paper"
-                >
-                  Déconnexion
+    <div className={selectionMode ? 'pb-40' : 'pb-24'}>
+      <main
+        key={ownerId}
+        className={`pt-6 pl-6 lg:pl-8 fade-in ${hasLetters ? 'pr-6 sm:pr-14' : 'pr-6 lg:pr-8'}`}
+      >
+        {hasBooks && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-5">
+            <h1 className="font-serif text-3xl lg:text-4xl">{TAB_TITLES[collectionTab]}</h1>
+            {selectionMode ? (
+              <div className="flex items-center gap-3">
+                <p className="font-mono text-xs text-ink/70">
+                  {selectedIds.size} sélectionné{selectedIds.size > 1 ? 's' : ''}
+                </p>
+                <button type="button" onClick={toggleSelectAll} className={toolButtonClass}>
+                  {selectedIds.size === visibleBooks.length
+                    ? 'Tout désélectionner'
+                    : 'Tout sélectionner'}
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
-      </header>
+            ) : (
+              <p className="font-mono text-xs text-ink/70">
+                {filteredBooks.length} livre{filteredBooks.length > 1 ? 's' : ''}
+                {hasActiveFilters ? ` sur ${tabBooks.length}` : ''}
+              </p>
+            )}
 
-      <main key={ownerId} className="max-w-5xl mx-auto px-6 fade-in">
-        {!loading && !error && books.length > 0 && (
-          <div className="flex items-start justify-between gap-3">
-            <TabBar
-              tabs={[
-                { key: 'collection', label: 'Collection' },
-                {
-                  key: 'wishlist',
-                  label:
-                    wishlistBooks.length > 0
-                      ? `Wishlist (${wishlistBooks.length})`
-                      : 'Wishlist',
-                },
-                {
-                  key: 'todo',
-                  label:
-                    incompleteBooks.length > 0
-                      ? `À compléter (${incompleteBooks.length})`
-                      : 'À compléter',
-                  title:
-                    'Livres sans couverture, auteur, éditeur, pages ou résumé',
-                },
-              ]}
-              active={collectionTab}
-              onChange={setCollectionTab}
-              ariaLabel="Vue de la collection"
-            />
-            {isMine && (
-              <Link
-                to="/books/new"
-                className={`hidden sm:inline-flex items-center gap-1.5 shrink-0 rounded-sm px-4 py-1.5 text-sm shadow-sm ${primaryButtonClass}`}
-              >
-                <span className="text-base leading-none" aria-hidden="true">
-                  +
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={filtersOpen}
+              className={toolButtonClass}
+            >
+              <SlidersIcon />
+              Filtres
+              {activeFilterCount > 0 && (
+                <span className="rounded-full bg-accent px-1.5 text-xs leading-5 text-on-accent">
+                  {activeFilterCount}
                 </span>
-                Ajouter un livre
-              </Link>
+              )}
+            </button>
+            {hasActiveFilters && (
+              <button type="button" onClick={resetFilters} className={toolButtonClass}>
+                <ResetIcon />
+                Réinitialiser
+              </button>
+            )}
+
+            <div className="hidden sm:block flex-1" />
+
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setFilter.search(e.target.value)}
+              placeholder="Titre, auteur ou ISBN"
+              aria-label="Rechercher par titre, auteur ou ISBN"
+              className="order-last w-full sm:order-none sm:w-64 border-b border-ink/20 bg-transparent py-2 text-sm placeholder:text-ink/70 focus:outline-none focus:border-accent"
+            />
+
+            {isMine && visibleBooks.length > 0 && (
+              <button
+                type="button"
+                onClick={() => (selectionMode ? exitSelectionMode() : setSelectionMode(true))}
+                aria-pressed={selectionMode}
+                className={toolButtonClass}
+              >
+                {selectionMode ? <CloseIcon /> : <SelectIcon />}
+                {selectionMode ? 'Annuler' : 'Sélectionner'}
+              </button>
+            )}
+            {!selectionMode && visibleBooks.length > 0 && (
+              <div className="flex items-center gap-1.5">
+                <div className="relative">
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                    aria-label="Trier par"
+                    className={`${toolButtonClass} appearance-none pr-9`}
+                  >
+                    {SORT_GROUPS.map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.keys.map((key) => (
+                          <option key={key} value={key}>
+                            {SORT_OPTIONS[key].label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink/70">
+                    <ChevronIcon />
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleDirection}
+                  title={
+                    direction === 'desc'
+                      ? 'Ordre décroissant (cliquer pour inverser)'
+                      : 'Ordre croissant (cliquer pour inverser)'
+                  }
+                  aria-label="Inverser l'ordre du tri"
+                  className={`${toolButtonClass} w-9 justify-center !px-0`}
+                >
+                  <SortIcon descending={direction === 'desc'} />
+                </button>
+              </div>
             )}
           </div>
         )}
-
-        {!loading && !error && books.length > 0 && collectionTab === 'collection' && (
-          <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtrer par statut">
-            {STATUS_ORDER.filter((key) => key !== 'wishlist').map((key) => (
-              <StatusChip
-                key={key}
-                active={status === key}
-                count={statusCounts[key] ?? 0}
-                label={STATUS_LABELS[key]}
-                onClick={() => setFilter.status(status === key ? '' : key)}
-                fillClass={STATUS_BADGE_CLASS[key]}
-                borderClass={STATUS_BORDER_CLASS[key]}
-              />
-            ))}
-          </div>
-        )}
-
-        {!loading &&
-          !error &&
-          books.length > 0 &&
-          (collectionTab === 'collection' ||
-            collectionTab === 'wishlist' ||
-            collectionTab === 'todo') && (
-            <CollectionFilters
-              search={search}
-              onSearchChange={setFilter.search}
-              selectedTags={selectedTags}
-              onSelectedTagsChange={setSelectedTags}
-              tags={tags}
-              publisher={publisher}
-              onPublisherChange={setFilter.publisher}
-              publishers={publishers}
-              author={author}
-              onAuthorChange={setFilter.author}
-              authors={authors}
-              collection={collection}
-              onCollectionChange={setFilter.collection}
-              collections={collections}
-              edition={edition}
-              onEditionChange={setFilter.edition}
-              editions={editions}
-              series={series}
-              onSeriesChange={setSeries}
-              seriesList={seriesList}
-              universe={universe}
-              onUniverseChange={setFilter.universe}
-              universeList={universeList}
-              type={type}
-              onTypeChange={setFilter.type}
-              status={status}
-              hasActiveFilters={hasActiveFilters}
-              onReset={resetFilters}
-            />
-          )}
 
         {loading ? (
           <LoadingScreen fullScreen={false} />
@@ -543,7 +556,8 @@ export default function Collection() {
                 </p>
                 <Link
                   to="/books/new"
-                  className={`inline-block rounded-sm px-4 py-2 text-sm ${primaryButtonClass}`}
+                  {...drawerLink}
+                  className={`inline-block rounded-full px-4 py-2 text-sm ${primaryButtonClass}`}
                 >
                   Ajouter un livre
                 </Link>
@@ -588,7 +602,7 @@ export default function Collection() {
                         collectionTab === 'collection' ? 'wishlist' : 'collection',
                       )
                     }
-                    className="text-library underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+                    className="text-accent underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
                   >
                     {otherTabMatchCount} résultat
                     {otherTabMatchCount > 1 ? 's' : ''} dans{' '}
@@ -602,111 +616,25 @@ export default function Collection() {
             <button
               type="button"
               onClick={resetFilters}
-              className={`rounded-sm px-4 py-2 text-sm ${secondaryButtonClass}`}
+              className={`rounded-full px-4 py-2 text-sm ${secondaryButtonClass}`}
             >
               Réinitialiser les filtres
             </button>
           </EmptyState>
         ) : (
-          <>
-            <div className="flex items-center justify-between gap-3 mb-3">
-              {selectionMode ? (
-                <div className="flex items-center gap-3">
-                  <p className="font-mono text-xs text-ink/70">
-                    {selectedIds.size} sélectionné{selectedIds.size > 1 ? 's' : ''}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={toggleSelectAll}
-                    className="text-xs text-library underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
-                  >
-                    {selectedIds.size === visibleBooks.length
-                      ? 'Tout désélectionner'
-                      : 'Tout sélectionner'}
-                  </button>
-                </div>
-              ) : (
-                <p className="font-mono text-xs text-ink/70">
-                  {collectionTab === 'todo' ? (
-                    <>
-                      {visibleBooks.length} livre
-                      {visibleBooks.length > 1 ? 's' : ''} à compléter
-                      {hasActiveFilters ? ` sur ${incompleteBooks.length}` : ''}
-                    </>
-                  ) : collectionTab === 'wishlist' ? (
-                    <>
-                      {filteredBooks.length} livre
-                      {filteredBooks.length > 1 ? 's' : ''} dans la wishlist
-                      {hasActiveFilters ? ` sur ${wishlistBooks.length}` : ''}
-                    </>
-                  ) : (
-                    <>
-                      {filteredBooks.length} livre
-                      {filteredBooks.length > 1 ? 's' : ''}
-                      {hasActiveFilters ? ` sur ${collectionBooks.length}` : ''}
-                    </>
-                  )}
-                </p>
-              )}
-              <div className="flex items-center gap-2">
-                {isMine && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      selectionMode ? exitSelectionMode() : setSelectionMode(true)
-                    }
-                    className="text-xs text-ink/70 hover:text-library underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
-                  >
-                    {selectionMode ? 'Annuler' : 'Sélectionner'}
-                  </button>
-                )}
-                {!selectionMode && (
-                  <div className="flex items-center gap-1">
-                    <select
-                      value={sort}
-                      onChange={(e) => setSort(e.target.value)}
-                      aria-label="Trier par"
-                      className="rounded-sm border border-ink/20 bg-surface px-2 py-1 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
-                    >
-                      {SORT_GROUPS.map((group) => (
-                        <optgroup key={group.label} label={group.label}>
-                          {group.keys.map((key) => (
-                            <option key={key} value={key}>
-                              {SORT_OPTIONS[key].label}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={toggleDirection}
-                      title={
-                        direction === 'desc'
-                          ? 'Ordre décroissant (cliquer pour inverser)'
-                          : 'Ordre croissant (cliquer pour inverser)'
-                      }
-                      aria-label="Inverser l'ordre du tri"
-                      className="rounded-sm border border-ink/20 bg-surface w-7 h-7 flex items-center justify-center text-ink/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-library"
-                    >
-                      <span aria-hidden="true">{direction === 'desc' ? '↓' : '↑'}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:gap-x-6 lg:gap-y-8">
               {gridItems.map((item) =>
                 item.type === 'header' ? (
                   <p
                     key={item.renderKey}
                     id={item.renderKey}
-                    className={`col-span-full ${labelClass} border-b border-ink/10 pb-1 mt-2 first:mt-0 scroll-mt-4`}
+                    className={`col-span-full ${labelClass} border-b border-ink/10 pb-1 mt-2 first:mt-0 scroll-mt-4 lg:scroll-mt-[calc(var(--header-h)+0.5rem)]`}
                   >
                     {item.label}
                   </p>
                 ) : (
                   <BookCard
+                    getOrder={getOrder}
                     key={item.renderKey}
                     book={item.book}
                     selectable={selectionMode}
@@ -717,9 +645,42 @@ export default function Collection() {
                 ),
               )}
             </div>
-          </>
         )}
       </main>
+
+      {filtersOpen && hasBooks && (
+        <Modal
+          label="Filtres"
+          onClose={() => setFiltersOpen(false)}
+          overlayClass="bg-ink/25 drawer-veil"
+          className="drawer-left fixed inset-y-0 left-0 flex w-80 max-w-[85vw] flex-col bg-card shadow-2xl"
+        >
+          <div className="flex items-center justify-between border-b border-ink/10 px-6 py-4">
+            <p className="font-serif text-2xl">Filtres</p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setFiltersOpen(false)}
+              aria-label="Fermer les filtres"
+              className={`${toolButtonClass} w-9 justify-center !px-0`}
+            >
+              <CloseIcon />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5 [scrollbar-width:thin]">
+            {filterPanel}
+          </div>
+          <div className="border-t border-ink/10 px-6 py-4">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className={`w-full rounded-full px-4 py-2.5 text-sm ${primaryButtonClass}`}
+            >
+              Voir {filteredBooks.length} livre{filteredBooks.length > 1 ? 's' : ''}
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {availableLetters && (
         <AlphabetIndex
@@ -749,8 +710,9 @@ export default function Collection() {
         isMine && (
           <Link
             to="/books/new"
+            {...drawerLink}
             aria-label="Ajouter un livre"
-            className="sm:hidden fixed bottom-6 right-6 flex items-center justify-center w-14 h-14 rounded-full bg-library-fill text-white shadow-lg hover:bg-library-fill/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-library"
+            className="sm:hidden fixed bottom-6 right-6 flex items-center justify-center w-14 h-14 rounded-full bg-accent text-on-accent shadow-lg hover:bg-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent"
           >
             <span className="text-3xl leading-none" aria-hidden="true">
               +
@@ -759,25 +721,5 @@ export default function Collection() {
         )
       )}
     </div>
-  )
-}
-
-function StatusChip({ active, count, label, onClick, fillClass, borderClass }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-library ${
-        active
-          ? fillClass
-          : `border ${borderClass} text-ink/70 hover:text-ink`
-      }`}
-    >
-      {label}
-      <span className={`font-mono ${active ? 'opacity-80' : 'text-ink/70'}`}>
-        {count}
-      </span>
-    </button>
   )
 }

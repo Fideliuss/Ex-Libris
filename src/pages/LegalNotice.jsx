@@ -25,7 +25,7 @@ export default function LegalNotice() {
             href="https://www.netlify.com/legal/"
             target="_blank"
             rel="noreferrer"
-            className="text-library underline underline-offset-2 hover:text-library/80"
+            className="text-accent underline underline-offset-2 hover:text-accent/80"
           >
             netlify.com/legal
           </a>
@@ -35,7 +35,7 @@ export default function LegalNotice() {
           Supabase (sous-traitant technique) — voir la{' '}
           <Link
             to="/confidentialite"
-            className="text-library underline underline-offset-2 hover:text-library/80"
+            className="text-accent underline underline-offset-2 hover:text-accent/80"
           >
             politique de confidentialité
           </Link>{' '}
@@ -52,7 +52,7 @@ export default function LegalNotice() {
           voir la{' '}
           <Link
             to="/confidentialite"
-            className="text-library underline underline-offset-2 hover:text-library/80"
+            className="text-accent underline underline-offset-2 hover:text-accent/80"
           >
             politique de confidentialité
           </Link>{' '}

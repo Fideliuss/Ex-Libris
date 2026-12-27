@@ -1,28 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* Serif décorative (Fraunces) : réservée au logo, aux titres de section
-     (h1/h2) et aux titres de fiches livres. Jamais pour du texte courant ou
-     des labels d'UI — c'est Inter (--font-sans) qui gère tout ça, avec une
+  /* Serif (Newsreader) : réservée au logo, aux titres de section (h1/h2) et
+     aux titres de fiches livres. Jamais pour du texte courant ou des labels
+     d'UI, c'est Instrument Sans (--font-sans) qui gère tout ça, avec une
      échelle de graisse volontairement limitée : 400 (texte courant), 500
      (labels/mise en avant légère), 600 (boutons/actions). */
-  --font-serif: 'Fraunces', Georgia, serif;
-  /* Test en cours : Public Sans à la place d'Inter — pas encore un choix
-     retenu pour le design system. */
-  --font-sans: 'Public Sans', system-ui, sans-serif;
-  /* Test en cours : Red Hat Mono à la place de JetBrains Mono sur tous les
-     labels/badges/petites capitales de l'app — dessinée pour de la vraie UI
-     (pas un éditeur de code), donc plus adaptée au petit corps que Courier
-     Prime. Pas encore un choix retenu pour le design system. */
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  /* Labels, badges et petites capitales. */
   --font-mono: 'Red Hat Mono', 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
-  --color-paper: #eae1cb;
-  --color-card: #fbf7ed;
-  /* Surface la plus claire (champs de formulaire) : au-dessus de card/paper
-     en clair, remplace les `bg-white` en dur pour qu'ils suivent le thème. */
+  --color-paper: #fcfcfb;
+  --color-card: #ffffff;
+  /* Surface des champs de formulaire : remplace les `bg-white` en dur pour
+     qu'ils suivent le thème. */
   --color-surface: #ffffff;
-  --color-ink: #1e2b3a;
+  --color-ink: #17181a;
+  /* Accent de l'interface (boutons, liens, onglet actif, focus) et la couleur
+     du texte posé dessus. Les deux s'inversent en mode sombre. */
+  --color-accent: #6b2335;
+  --color-on-accent: #ffffff;
+  /* Vert du statut « Lu » : ce n'est plus la couleur d'action. */
   --color-library: #2f4a3c;
+  /* Contour d'une couverture sélectionnée « En cours » ou « PAL » : éclairci en
+     sombre, contrairement aux fonds de même teinte. */
+  --color-ring-reading: #8a5210;
+  --color-ring-toread: #5c3a63;
   --color-brass: #ad8a54;
   --color-stamp: #a2372e;
 
@@ -46,15 +50,12 @@
      les deux cas, comme les tokens de badge ci-dessus. */
   --color-cover: #f6f0e2;
 
-  /* Variantes "fond plein" de library/wishlist/brass/stamp : mêmes teintes
-     que les tokens ci-dessus mais jamais éclaircies en sombre. --color-library
-     etc. doivent rester lisibles comme TEXTE sur fond neutre (donc éclaircis
-     en sombre) ; utilisées à la place en fond plein + texte blanc (boutons,
-     badges, onglet actif), ces versions éclaircies tombent sous 4.5:1 de
-     contraste avec du blanc. Mêmes valeurs que le mode clair, non redéfinies
-     dans les blocs sombre ci-dessous — même logique que --color-toread /
-     --color-read. */
-  --color-library-fill: #2f4a3c;
+  /* Variantes "fond plein" de wishlist/brass/stamp : mêmes teintes que les
+     tokens ci-dessus mais jamais éclaircies en sombre. Les tokens de texte
+     doivent rester lisibles sur fond neutre (donc éclaircis en sombre) ; en
+     fond plein + texte blanc, ces versions éclaircies tombent sous 4.5:1 de
+     contraste. Mêmes valeurs que le mode clair, non redéfinies dans les blocs
+     sombre ci-dessous, même logique que --color-toread / --color-read. */
   --color-wishlist-fill: #3b6e91;
   /* Brass est trop clair même en mode clair pour du texte blanc en 14px
      (3.21:1, sous les 4.5:1 requis) : assombri spécifiquement pour cet
@@ -64,9 +65,9 @@
   /* Même logique, version neutre : pour une infobulle (fond sombre + texte
      blanc) qui doit rester lisible dans les deux thèmes — --color-ink
      s'éclaircit en sombre (pensé pour du TEXTE), donc bg-ink + text-white
-     devient illisible une fois le thème basculé. Bug réel rencontré sur
-     ReadingHeatmap/BarChart avant l'ajout de ce token. */
-  --color-ink-fill: #1e2b3a;
+     devient illisible une fois le thème basculé. Bug réel rencontré sur les
+     graphiques avant l'ajout de ce token. */
+  --color-ink-fill: #17181a;
 
   /* Texte sur --color-cover (couverture "sans image") : ce fond est fixe et
      clair dans les deux thèmes, donc le texte dessus a le problème inverse
@@ -79,35 +80,77 @@
      insuffisant ici à 4.02:1). */
   --color-ink-on-cover: #1e2b3a;
   --color-brass-on-cover: #836940;
+
+  /* Blocs du tableau de bord des statistiques. L'objectif et l'étagère
+     gardent un fond foncé (texte blanc) dans les deux thèmes ; les fonds
+     clairs s'assombrissent en sombre. */
+  --color-tile-page: #efede8;
+  --color-tile-accent: #6b2335;
+  --color-tile-cream: #f6f0e2;
+  --color-tile-notes: #fbf3e3;
+  --color-tile-night: #1c1d21;
 }
 
-/* Mode sombre : palette "bibliothèque de nuit" (brun/charbon chaud, pas un
-   noir/bleu froid) plutôt qu'une simple inversion. `ink` et `paper`
+/* Mode sombre : palette neutre, presque noire, plutôt qu'une simple
+   inversion. `ink` et `paper`
    s'échangent leur rôle de luminosité ; les couleurs d'accent sont
    éclaircies pour rester lisibles sur fond sombre. Suit la préférence
    système par défaut ; [data-theme] (posé par useTheme.js) permet de
    forcer un choix explicite dans les deux sens. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-paper: #161310;
-    --color-card: #211c15;
-    --color-surface: #2b2419;
-    --color-ink: #e8e0cf;
+    color-scheme: dark;
+    --color-paper: #141416;
+    --color-card: #1c1c20;
+    --color-surface: #232328;
+    --color-ink: #eceae6;
+    --color-accent: #d99aa8;
+    --color-on-accent: #1a0d11;
     --color-library: #5c9678;
+    --color-ring-reading: #d89a4a;
+    --color-ring-toread: #b08ab8;
     --color-brass: #c9a06c;
     --color-stamp: #d1594c;
     --color-wishlist: #6fa3c4;
+    --color-tile-page: #141416;
+    --color-tile-cream: #2b261d;
+    --color-tile-notes: #262219;
+    --color-tile-night: #232328;
   }
 }
 :root[data-theme='dark'] {
-  --color-paper: #161310;
-  --color-card: #211c15;
-  --color-surface: #2b2419;
-  --color-ink: #e8e0cf;
+  color-scheme: dark;
+  --color-paper: #141416;
+  --color-card: #1c1c20;
+  --color-surface: #232328;
+  --color-ink: #eceae6;
+  --color-accent: #d99aa8;
+  --color-on-accent: #1a0d11;
   --color-library: #5c9678;
+  --color-ring-reading: #d89a4a;
+  --color-ring-toread: #b08ab8;
   --color-brass: #c9a06c;
   --color-stamp: #d1594c;
   --color-wishlist: #6fa3c4;
+  --color-tile-page: #141416;
+  --color-tile-cream: #2b261d;
+  --color-tile-notes: #262219;
+  --color-tile-night: #232328;
+}
+
+/* Hauteur de la barre du haut : sous elle se calent
+   les ancres de l'index alphabétique. La navigation passe sur une seconde
+   ligne en dessous de 1280 px. */
+:root {
+  --header-h: 96px;
+}
+@media (min-width: 80rem) {
+  :root {
+    --header-h: 65px;
+  }
 }
 
 body {
@@ -152,6 +195,60 @@ body {
   }
 }
 
+/* Tableau de bord des statistiques : entrée des blocs, des couvertures et du
+   calendrier, puis retournement d'une couverture. Remplissage `backwards` :
+   aucun transform ne reste une fois l'entrée terminée. */
+@media (prefers-reduced-motion: no-preference) {
+  .tile-in {
+    animation: tile-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  .shelf-in {
+    animation: shelf-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  .cell-in {
+    animation: cell-in 0.4s ease backwards;
+  }
+  .flip-card {
+    transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+  .flip-card:not(.is-flipped):hover {
+    transform: translateY(-8px) rotateY(-16deg);
+  }
+}
+.flip-card {
+  transform-style: preserve-3d;
+}
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+}
+@keyframes shelf-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px) rotate(5deg);
+  }
+}
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
 /* Apparition au scroll (page vitrine) : fondu + léger glissement, piloté par
    IntersectionObserver dans Landing.jsx. Visible directement si l'utilisateur
    préfère moins d'animations. */
@@ -191,6 +288,37 @@ body {
     animation: fade-in 0.25s ease-out both;
   }
 }
+/* Volets : les filtres glissent depuis la gauche, avec un voile ; la fiche
+   d'un livre glisse depuis la droite. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-left {
+    animation: drawer-left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  /* sans `both` : un transform conservé déplacerait les fenêtres « fixed »
+     ouvertes depuis la fiche */
+  .drawer-right {
+    animation: drawer-right 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .drawer-veil {
+    animation: fade-in-veil 0.25s ease-out both;
+  }
+}
+@keyframes drawer-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes drawer-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes fade-in-veil {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

@@ -89,8 +89,8 @@ export default function SuggestInput({
                 onClick={() => select(s)}
                 className={`block w-full text-left px-3 py-1.5 text-sm focus:outline-none ${
                   i === highlighted
-                    ? 'bg-library-fill text-white'
-                    : 'text-ink hover:bg-paper'
+                    ? 'bg-accent text-on-accent'
+                    : 'text-ink hover:bg-ink/5'
                 }`}
               >
                 {s}

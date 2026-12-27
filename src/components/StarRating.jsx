@@ -78,7 +78,7 @@ export default function StarRating({ value = 0, onChange, readOnly = false, size
             const clicked = e.detail === 0 ? n : valueFromEvent(e, n)
             onChange(value === clicked ? 0 : clicked)
           }}
-          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-library rounded-sm"
+          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
           aria-label={`${n} étoile${n > 1 ? 's' : ''}`}
         >
           <Star size={size} fillPct={Math.max(0, Math.min(20, (display - (n - 1)) * 20))} />
