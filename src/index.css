@@ -65,8 +65,8 @@
   /* Même logique, version neutre : pour une infobulle (fond sombre + texte
      blanc) qui doit rester lisible dans les deux thèmes — --color-ink
      s'éclaircit en sombre (pensé pour du TEXTE), donc bg-ink + text-white
-     devient illisible une fois le thème basculé. Bug réel rencontré sur
-     ReadingHeatmap/BarChart avant l'ajout de ce token. */
+     devient illisible une fois le thème basculé. Bug réel rencontré sur les
+     graphiques avant l'ajout de ce token. */
   --color-ink-fill: #17181a;
 
   /* Texte sur --color-cover (couverture "sans image") : ce fond est fixe et
@@ -80,6 +80,15 @@
      insuffisant ici à 4.02:1). */
   --color-ink-on-cover: #1e2b3a;
   --color-brass-on-cover: #836940;
+
+  /* Blocs du tableau de bord des statistiques. L'objectif et l'étagère
+     gardent un fond foncé (texte blanc) dans les deux thèmes ; les fonds
+     clairs s'assombrissent en sombre. */
+  --color-tile-page: #efede8;
+  --color-tile-accent: #6b2335;
+  --color-tile-cream: #f6f0e2;
+  --color-tile-notes: #fbf3e3;
+  --color-tile-night: #1c1d21;
 }
 
 /* Mode sombre : palette neutre, presque noire, plutôt qu'une simple
@@ -106,6 +115,10 @@
     --color-brass: #c9a06c;
     --color-stamp: #d1594c;
     --color-wishlist: #6fa3c4;
+    --color-tile-page: #141416;
+    --color-tile-cream: #2b261d;
+    --color-tile-notes: #262219;
+    --color-tile-night: #232328;
   }
 }
 :root[data-theme='dark'] {
@@ -122,6 +135,10 @@
   --color-brass: #c9a06c;
   --color-stamp: #d1594c;
   --color-wishlist: #6fa3c4;
+  --color-tile-page: #141416;
+  --color-tile-cream: #2b261d;
+  --color-tile-notes: #262219;
+  --color-tile-night: #232328;
 }
 
 /* Hauteur de la barre du haut : sous elle se calent
@@ -175,6 +192,60 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+/* Tableau de bord des statistiques : entrée des blocs, des couvertures et du
+   calendrier, puis retournement d'une couverture. Remplissage `backwards` :
+   aucun transform ne reste une fois l'entrée terminée. */
+@media (prefers-reduced-motion: no-preference) {
+  .tile-in {
+    animation: tile-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  .shelf-in {
+    animation: shelf-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  .cell-in {
+    animation: cell-in 0.4s ease backwards;
+  }
+  .flip-card {
+    transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+  .flip-card:not(.is-flipped):hover {
+    transform: translateY(-8px) rotateY(-16deg);
+  }
+}
+.flip-card {
+  transform-style: preserve-3d;
+}
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+}
+@keyframes shelf-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px) rotate(5deg);
+  }
+}
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
   }
 }
 

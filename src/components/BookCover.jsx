@@ -11,11 +11,13 @@ const DEFAULT_RATIO = 2 / 3
 // sur une étagère ; `reserveSlot={false}` (la fiche) supprime cet emplacement.
 // `selected` trace un contour à la couleur de l'état. `onZoom` rend l'image
 // cliquable, `children` ajoute un élément par-dessus (case de sélection).
+// `hideSign` retire le signe d'état là où tous les livres ont le même.
 export default function BookCover({
   book,
   volume,
   selected,
   onZoom,
+  hideSign = false,
   reserveSlot = true,
   className = '',
   children,
@@ -65,7 +67,7 @@ export default function BookCover({
       ) : (
         image
       )}
-      <StatusSign status={book.status} />
+      {!hideSign && <StatusSign status={book.status} />}
       {children}
     </div>
   )
